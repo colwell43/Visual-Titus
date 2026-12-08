@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Titus</title>
+<meta name="description" content="Titus (World English Bible) with photographs and reflection questions.">
+<meta name="theme-color" content="#F7F8F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111517" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Titus">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: a book you read online. One reading column (~66ch) beside a sticky chapter guide; photos run the full column; reflection panels sit in the flow where the book put them. */
+  --paper: #F7F8F6;
+  --surface: #FFFFFF;
+  --ink: #15191C;
+  --muted: #5A646A;
+  --line: #D9DFDD;
+  --teal: #0F6B70;
+  --teal-soft: #E3EFEE;
+  --panel: #EDF1EF;
+  --mark: #FBE38E;
+  --mark-ink: #15191C;
+  --hl-green: #D4F3C8;
+  --hl-blue: #CDE5FA;
+  --band: rgba(9, 15, 17, 0.58);
+  --display: "Libre Franklin", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.1875rem;
+  --step-2: 1.5rem;
+  --step-3: 2rem;
+  --step-4: clamp(2.5rem, 6vw, 3.75rem);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111517;
+    --surface: #171C1E;
+    --ink: #E5E9E7;
+    --muted: #9CA7AB;
+    --line: #2B3336;
+    --teal: #63BFC2;
+    --teal-soft: #17292B;
+    --panel: #1A2123;
+    --mark: #6B5A1F;
+    --mark-ink: #FFF6D6;
+    --hl-green: rgba(118, 196, 104, 0.34);
+    --hl-blue: rgba(104, 160, 232, 0.38);
+    --band: rgba(5, 8, 9, 0.62);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111517;
+  --surface: #171C1E;
+  --ink: #E5E9E7;
+  --muted: #9CA7AB;
+  --line: #2B3336;
+  --teal: #63BFC2;
+  --teal-soft: #17292B;
+  --panel: #1A2123;
+  --mark: #6B5A1F;
+  --mark-ink: #FFF6D6;
+  --hl-green: rgba(118, 196, 104, 0.34);
+  --hl-blue: rgba(104, 160, 232, 0.38);
+  --band: rgba(5, 8, 9, 0.62);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--step-1);
+  line-height: 1.65;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--teal); text-underline-offset: 0.18em; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+h1, h2, h3, h4 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--display);
+}
+.topbar-inner {
+  max-width: 1180px; margin: 0 auto; padding: 10px 20px;
+  display: flex; align-items: center; gap: 14px;
+}
+.brand {
+  font-weight: 700; font-size: 0.8rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--ink); text-decoration: none; white-space: nowrap; margin-right: auto;
+}
+.brand span { color: var(--teal); }
+.navbtn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: none; border: 1px solid transparent; border-radius: 6px;
+  padding: 6px 10px; font-size: var(--step--1); font-weight: 500; color: var(--ink);
+  text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.navbtn:hover { background: var(--teal-soft); }
+.navbtn[aria-current="page"] { border-color: var(--line); background: var(--surface); }
+.count {
+  font-variant-numeric: tabular-nums; font-size: 0.75rem; font-weight: 600;
+  background: var(--teal); color: var(--paper); border-radius: 999px; padding: 1px 7px; min-width: 1.6em; text-align: center;
+}
+.chapmenu { position: relative; }
+.chapmenu > summary { list-style: none; }
+.chapmenu > summary::-webkit-details-marker { display: none; }
+.chapmenu-panel {
+  position: absolute; right: 0; top: calc(100% + 8px);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.14);
+  padding: 14px; width: 300px;
+}
+.chapmenu-panel p { margin: 0 0 8px; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.chapgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.chapgrid a {
+  display: grid; place-items: center; aspect-ratio: 1; border-radius: 6px;
+  text-decoration: none; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line); font-size: 0.95rem;
+}
+.chapgrid a:hover { border-color: var(--teal); color: var(--teal); }
+.chapgrid a.done { background: var(--teal-soft); }
+.chapgrid a[aria-current="page"] { background: var(--teal); color: var(--paper); border-color: var(--teal); }
+
+.searchbar { border-top: 1px solid var(--line); }
+.searchbar[hidden] { display: none; }
+.searchbar-inner { max-width: 1180px; margin: 0 auto; padding: 12px 20px 16px; }
+.searchbar input {
+  width: 100%; padding: 10px 14px; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--surface); font-family: var(--display); font-size: 1rem;
+}
+.results { list-style: none; margin: 10px 0 0; padding: 0; max-height: 55vh; overflow-y: auto; }
+.results li + li { border-top: 1px solid var(--line); }
+.results button {
+  display: block; width: 100%; text-align: left; background: none; border: 0; padding: 10px 4px; cursor: pointer;
+  font-family: var(--body); font-size: 1rem; line-height: 1.45;
+}
+.results button:hover { background: var(--teal-soft); }
+.results .ref { font-family: var(--display); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); display: block; }
+.results b { background: var(--mark); color: var(--mark-ink); font-weight: inherit; }
+.results-note { font-family: var(--display); font-size: var(--step--1); color: var(--muted); margin: 10px 0 0; }
+
+/* ---------- shared layout ---------- */
+main { min-height: 70vh; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+.eyebrow { font-family: var(--display); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--teal); margin: 0 0 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--display); font-weight: 600; font-size: 0.95rem;
+  padding: 11px 18px; border-radius: 6px; text-decoration: none; cursor: pointer;
+  border: 1px solid var(--teal); background: var(--teal); color: var(--paper);
+}
+.btn.ghost { background: transparent; color: var(--teal); }
+.btn:hover { filter: brightness(1.08); }
+
+/* ---------- home ---------- */
+.cover {
+  display: grid; grid-template-columns: minmax(200px, 330px) 1fr; gap: clamp(28px, 5vw, 64px);
+  align-items: center; padding: clamp(32px, 6vw, 72px) 0 clamp(32px, 5vw, 56px);
+}
+.cover-img { border-radius: 4px; box-shadow: 0 18px 40px rgba(0,0,0,0.18); }
+.cover h1 { font-size: var(--step-4); letter-spacing: -0.02em; font-weight: 700; }
+.cover .lede { font-size: var(--step-1); color: var(--muted); max-width: 34em; margin: 14px 0 22px; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0 0 26px; padding: 0; list-style: none; font-family: var(--display); font-size: var(--step--1); color: var(--muted); }
+.stats strong { color: var(--ink); font-variant-numeric: tabular-nums; font-size: 1.05rem; margin-right: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.progress-line { font-family: var(--display); font-size: var(--step--1); color: var(--muted); margin: 16px 0 0; }
+
+.welcome {
+  display: grid; grid-template-columns: 1fr minmax(240px, 380px); gap: clamp(28px, 5vw, 64px);
+  padding: clamp(32px, 5vw, 56px) 0; border-top: 1px solid var(--line);
+}
+.welcome h2 { font-size: var(--step-3); margin-bottom: 14px; }
+.welcome p { margin: 0 0 1em; max-width: 36em; }
+.strips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-self: start; }
+.strips img { width: 100%; aspect-ratio: 143 / 374; object-fit: cover; border-radius: 3px; }
+
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.section-head h2 { font-size: var(--step-3); }
+.section-head p { margin: 0; font-family: var(--display); font-size: var(--step--1); color: var(--muted); }
+.chapters { padding: clamp(32px, 5vw, 56px) 0; border-top: 1px solid var(--line); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+.card {
+  display: flex; flex-direction: column; text-decoration: none; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  transition: border-color .15s, transform .15s;
+}
+.card:hover { border-color: var(--teal); transform: translateY(-2px); }
+.card-img { position: relative; aspect-ratio: 16 / 10; background: #222; overflow: hidden; }
+.card-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card-num {
+  position: absolute; left: 0; bottom: 0; padding: 6px 12px 4px; background: var(--band); color: #fff;
+  font-family: var(--display); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.3em;
+  display: flex; align-items: baseline; gap: 8px;
+}
+.card-num b { font-family: var(--body); font-weight: 400; font-size: 1.9rem; letter-spacing: 0; line-height: 1; }
+.card-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.card-body ul { list-style: none; margin: 0; padding: 0; font-family: var(--display); font-size: 0.85rem; line-height: 1.4; color: var(--muted); }
+.card-body li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-body li:first-child { color: var(--ink); font-weight: 600; white-space: normal; }
+.card-meta { margin-top: auto; display: flex; gap: 8px; align-items: center; font-family: var(--display); font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pill { border-radius: 999px; padding: 2px 8px; border: 1px solid var(--line); }
+.pill.on { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+
+.feature { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 0 0 clamp(32px, 5vw, 56px); }
+.feature a.tile {
+  display: block; padding: 22px 24px; border-radius: 8px; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--panel);
+}
+.feature a.tile:hover { border-color: var(--teal); }
+.feature h3 { font-size: var(--step-2); margin-bottom: 6px; }
+.feature p { margin: 0; color: var(--muted); font-size: 1rem; }
+
+.about { padding: clamp(32px, 5vw, 56px) 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr minmax(220px, 300px); gap: clamp(28px, 5vw, 64px); }
+.about h2 { font-size: var(--step-2); margin-bottom: 4px; }
+.about h3 { font-size: 1rem; font-weight: 600; color: var(--muted); margin-bottom: 16px; }
+.about p { margin: 0 0 0.8em; font-size: 1.05rem; max-width: 40em; }
+.about-imgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-self: start; }
+.about-imgs img { width: 100%; aspect-ratio: 143 / 486; object-fit: cover; border-radius: 3px; }
+
+/* ---------- chapter ---------- */
+.hero { position: relative; margin: 24px 0 0; border-radius: 6px; overflow: hidden; background: #1d2326; }
+.hero img { width: 100%; max-height: min(64vh, 600px); object-fit: cover; }
+.band {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: var(--band); color: #fff;
+  padding: 14px clamp(18px, 3vw, 32px) 12px;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 18px;
+}
+.band-title { display: flex; flex-direction: column; }
+.band .lk { font-family: var(--display); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.42em; }
+.band .num { font-family: var(--body); font-size: clamp(4rem, 11vw, 7rem); line-height: 0.82; font-weight: 400; }
+.band .meta { font-family: var(--display); font-size: 0.8rem; text-align: right; opacity: 0.92; line-height: 1.5; }
+
+.chapter-grid {
+  display: grid; grid-template-columns: 230px minmax(0, 700px); gap: clamp(28px, 5vw, 72px);
+  justify-content: center; padding: 36px 0 24px;
+}
+.guide { position: sticky; top: 76px; align-self: start; font-family: var(--display); font-size: 0.9rem; max-height: calc(100vh - 96px); overflow-y: auto; }
+.guide h2 { font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.guide ol { list-style: none; margin: 0 0 22px; padding: 0; border-left: 2px solid var(--line); }
+.guide li button {
+  display: block; width: 100%; text-align: left; background: none; border: 0; cursor: pointer;
+  padding: 5px 0 5px 12px; margin-left: -2px; border-left: 2px solid transparent; line-height: 1.35; color: var(--muted);
+}
+.guide li button:hover { color: var(--ink); }
+.guide li button.active { color: var(--ink); border-left-color: var(--teal); font-weight: 600; }
+.toggle { display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0 0 12px; color: var(--ink); }
+.toggle input { width: 18px; height: 18px; accent-color: var(--teal); }
+.guide .tally { color: var(--muted); font-variant-numeric: tabular-nums; margin: 0 0 12px; }
+.guide-mobile { display: none; }
+
+.reader h2 {
+  font-size: 1.3rem; font-weight: 700; margin: 2.2em 0 0.7em; scroll-margin-top: 90px;
+}
+.reader > :first-child { margin-top: 0; }
+.reader p { margin: 0 0 1em; max-width: 66ch; }
+.reader p, .reader .poem { scroll-margin-top: 90px; }
+sup.v {
+  font-family: var(--display); font-weight: 700; font-size: 0.6em; color: var(--teal);
+  line-height: 0; vertical-align: 0.6em; margin-right: 0.12em; font-variant-numeric: tabular-nums;
+}
+.poem { margin: 0 0 1.1em; padding-left: 1.6em; border-left: 2px solid var(--teal-soft); }
+.poem .l { display: block; padding-left: 1.2em; text-indent: -1.2em; }
+.photo { margin: 1.6em 0; }
+.photo img { width: 100%; border-radius: 4px; }
+.photo.portrait img { max-height: 760px; width: auto; max-width: 100%; margin: 0 auto; }
+
+.q {
+  background: var(--panel); border-left: 3px solid var(--teal); border-radius: 0 6px 6px 0;
+  padding: 18px 20px 16px; margin: 1.4em 0; font-family: var(--display); scroll-margin-top: 90px;
+}
+.q + .q { margin-top: -0.6em; }
+.q-num { font-family: var(--display); font-size: 0.78rem; font-weight: 700; color: var(--teal); letter-spacing: 0.06em; margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+.q-text { font-size: 1rem; line-height: 1.5; margin: 0 0 12px; }
+.q-text b { color: var(--teal); font-family: var(--display); font-weight: 700; }
+.q textarea {
+  display: block; width: 100%; min-height: 96px; resize: vertical;
+  padding: 12px 14px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface);
+  font-family: var(--body); font-size: 1.05rem; line-height: 1.55;
+}
+.q textarea:focus { border-color: var(--teal); outline: none; box-shadow: 0 0 0 3px var(--teal-soft); }
+.q-status { min-height: 1.2em; margin: 6px 0 0; font-size: 0.75rem; color: var(--muted); }
+
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 28px 0 56px; border-top: 1px solid var(--line); margin-top: 24px; }
+.pager a {
+  display: block; padding: 16px 18px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: var(--ink);
+  font-family: var(--display); background: var(--surface);
+}
+.pager a:hover { border-color: var(--teal); }
+.pager small { display: block; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.pager strong { font-size: 1.05rem; }
+.pager .next { text-align: right; grid-column: 2; }
+
+/* ---------- responses / discussion pages ---------- */
+.page { max-width: 820px; margin: 0 auto; padding: clamp(32px, 6vw, 64px) 20px 64px; }
+.page h1 { font-size: var(--step-3); margin-bottom: 10px; }
+.page .lede { color: var(--muted); margin: 0 0 24px; font-size: 1.05rem; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 28px; }
+.toolbar .note { font-family: var(--display); font-size: var(--step--1); color: var(--muted); }
+.group { margin: 0 0 34px; }
+.group h2 { font-size: 1.15rem; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.group h2 a { font-size: 0.85rem; font-weight: 500; }
+.answer { margin: 0 0 20px; }
+.answer .q-num { margin-bottom: 2px; }
+.answer .q-text { margin-bottom: 8px; color: var(--muted); font-family: var(--display); font-size: 0.95rem; }
+.answer .text { white-space: pre-wrap; margin: 0; padding-left: 14px; border-left: 3px solid var(--teal); }
+.answer button.link { background: none; border: 0; padding: 0; color: var(--teal); cursor: pointer; font-family: var(--display); font-size: 0.85rem; text-decoration: underline; text-underline-offset: 0.18em; margin-top: 6px; }
+.empty { font-family: var(--display); color: var(--muted); padding: 22px; border: 1px dashed var(--line); border-radius: 8px; }
+.copybox { margin: 0 0 24px; }
+.copybox[hidden] { display: none; }
+.copybox textarea { width: 100%; min-height: 220px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-family: var(--display); font-size: 0.9rem; }
+
+.types { list-style: none; counter-reset: t; padding: 0; margin: 0; display: grid; gap: 16px; }
+.types > li { counter-increment: t; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px 16px 64px; position: relative; }
+.types > li::before {
+  content: counter(t); position: absolute; left: 18px; top: 16px; width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--teal); color: var(--paper);
+  font-family: var(--display); font-weight: 700; font-size: 0.95rem;
+}
+.types h2 { font-size: 1.1rem; margin: 4px 0 8px; }
+.types h2 span { font-weight: 400; color: var(--muted); font-size: 0.9rem; }
+.types ol { margin: 0; padding-left: 1.3em; list-style: lower-alpha; font-size: 1.02rem; }
+.types ol li { margin: 0 0 6px; }
+
+/* ---------- opening prayer ---------- */
+.prayer { margin: 0 0 2em; padding: 16px 22px 16px 20px; max-width: 66ch; background: rgba(200, 150, 62, 0.11);
+  border-left: 4px solid #C8963E; border-radius: 0 8px 8px 0; }
+.reader .prayer p { margin: 0; max-width: none; }
+.reader .prayer .prayer-label { font-family: var(--display); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.2em;
+  text-transform: uppercase; color: #9A6B1E; margin: 0 0 6px; }
+.reader .prayer .prayer-text { font-style: italic; font-size: 1.06rem; line-height: 1.6; }
+:root[data-theme="dark"] .reader .prayer .prayer-label { color: #E2B866; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .reader .prayer .prayer-label { color: #E2B866; } }
+@media print { .prayer { background: none; } }
+
+/* ---------- master questions and summary ---------- */
+.mq-box { margin: 1.4em 0 1.6em; padding: 18px 20px 6px; border: 1px solid var(--line); border-top: 3px solid var(--teal); border-radius: 0 0 8px 8px; background: var(--panel); max-width: 40em; }
+.mq-box h3 { font-family: var(--display); font-size: 1.05rem; margin: 0 0 8px; color: var(--teal); letter-spacing: 0.02em; }
+.welcome .mq-box p, .mq-box p { margin: 0 0 12px; font-size: 0.97rem; font-family: var(--display); max-width: none; line-height: 1.5; }
+.mq-list { margin: 0 0 12px; padding: 0; list-style: none; }
+.mq-list li { margin: 0 0 10px; font-family: var(--display); font-size: 0.97rem; line-height: 1.5; }
+.mq-list b, .mq-q .q-text b, .sm-q b { color: var(--teal); font-weight: 700; letter-spacing: 0.04em; }
+.mq { margin: 2.4em 0 0.4em; padding-top: 1.2em; border-top: 2px solid var(--teal); }
+.mq-lead { font-family: var(--display); color: var(--muted); margin: 0 0 0.6em; }
+.mq-q textarea { min-height: 120px; }
+.summary-card { border-color: var(--teal); background: var(--panel); }
+.summary-card .card-num, .deeper-card .card-num { padding: 9px 12px 7px; font-size: 0.72rem; letter-spacing: 0.24em; }
+.chapmenu-panel .end-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.chapmenu-panel .end-links .deeper-link { margin-top: 0; }
+.page.summary { max-width: 860px; }
+.sm-part { margin: 0 0 40px; scroll-margin-top: 80px; }
+.sm-part h2 { font-size: var(--step-2); margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.sm-q { font-family: var(--display); font-size: 1.02rem; line-height: 1.55; margin: 0 0 14px; padding: 12px 16px; background: var(--panel); border-left: 3px solid var(--teal); border-radius: 0 6px 6px 0; }
+.sm-part > p { font-size: 1.05rem; margin: 0 0 14px; }
+.sm-part p.sm-close { margin: 16px 0 0; font-style: italic; }
+.sm-respond { scroll-margin-top: 80px; }
+.sm-respond h2 { font-size: var(--step-2); margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+.card-art { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 18px 20px 46px;
+  background: linear-gradient(135deg, #0F6B6F 0%, #2F4858 100%); color: #fff; }
+.card-art span { font-family: var(--display); font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.92; }
+.card-art span.big { font-family: var(--body); font-size: 1.7rem; letter-spacing: 0; text-transform: none; opacity: 1; }
+.text-hero { margin: 0 0 22px; border-radius: 8px; padding: 34px 28px; background: linear-gradient(135deg, #0F6B6F 0%, #2F4858 100%); color: #fff; }
+.text-hero span { display: inline-block; font-family: var(--display); font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; margin: 2px 14px 2px 0; opacity: 0.95; }
+
+/* ---------- going deeper ---------- */
+.deeper-card { border-color: var(--teal); background: var(--panel); }
+.chapmenu-panel .deeper-link { display: block; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; text-align: center; text-decoration: none; color: var(--teal); font-weight: 600; font-size: 0.9rem; }
+.chapmenu-panel .deeper-link:hover, .chapmenu-panel .deeper-link[aria-current="page"] { border-color: var(--teal); background: var(--teal-soft); }
+.page.deeper { max-width: 900px; }
+.deeper-hero { margin: 0 0 22px; border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 7; background: #222; }
+.deeper-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.deeper-toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 32px; }
+.deeper-toc button { font-family: var(--display); font-size: 0.85rem; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.deeper-toc button:hover { border-color: var(--teal); color: var(--teal); }
+.dg { margin: 0 0 42px; scroll-margin-top: 80px; }
+.dg h2 { font-size: var(--step-2); margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.dg h3 { font-size: 1.05rem; margin: 24px 0 10px; }
+.dg > p { margin: 0 0 14px; font-size: 1.05rem; }
+.dg-facts { margin: 0; }
+.dg-facts div { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.dg-facts dt { font-family: var(--display); font-weight: 700; font-size: 0.9rem; color: var(--teal); }
+.dg-facts dd { margin: 0; font-size: 1.02rem; }
+.dg-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.dg-list li { padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--teal); border-radius: 0 6px 6px 0; font-size: 1.02rem; }
+.dg-list strong { display: block; font-family: var(--display); font-size: 0.92rem; margin-bottom: 3px; }
+.dg-bar { display: flex; height: 36px; border-radius: 6px; overflow: hidden; margin: 4px 0 4px; }
+.dg-bar a { display: block; min-width: 5px; }
+.dg-bar a:hover { filter: brightness(1.15); }
+.dg-scale { position: relative; height: 16px; font-family: var(--display); font-size: 0.72rem; color: var(--muted); margin: 0 0 18px; }
+.dg-scale span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.dg-scale span:first-child { transform: none; }
+.dg-scale span:last-child { transform: translateX(-100%); }
+.dg-table { width: 100%; border-collapse: collapse; font-size: 0.96rem; margin: 0 0 8px; }
+.dg-table th { text-align: left; font-family: var(--display); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 2px solid var(--line); }
+.dg-table td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.dg-table td.sec { font-family: var(--display); font-weight: 600; font-size: 0.92rem; }
+.dg-table td.chs { font-family: var(--display); font-size: 0.92rem; white-space: nowrap; }
+.dg-table .kv { display: block; color: var(--muted); font-style: italic; margin-top: 2px; }
+.dg-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+.dg-rounds { width: 100%; border-collapse: collapse; font-family: var(--display); font-size: 0.88rem; text-align: center; margin: 0 0 8px; }
+.dg-rounds th, .dg-rounds td { border: 1px solid var(--line); padding: 7px 4px; }
+.dg-rounds th { background: var(--panel); font-size: 0.78rem; }
+.dg-rounds th:first-child, .dg-rounds td:first-child { text-align: left; padding-left: 10px; }
+.dg-rounds .job { color: var(--teal); font-weight: 600; }
+.dg-note { font-family: var(--display); font-size: 0.86rem; color: var(--muted); margin: 0 0 10px; }
+.dg-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin: 0 0 8px; }
+.dg-themes div { padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.dg-themes h4 { margin: 0 0 6px; font-family: var(--display); font-size: 0.98rem; color: var(--teal); }
+.dg-themes p { margin: 0; font-size: 0.98rem; }
+.dg-journey { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 6px; align-items: center; }
+.dg-journey li { padding: 7px 12px; border-radius: 999px; background: var(--teal-soft); border: 1px solid var(--line); font-family: var(--display); font-size: 0.86rem; }
+.dg-journey li span { color: var(--muted); margin-left: 6px; font-size: 0.78rem; }
+.dg-journey li.arr { background: none; border: 0; padding: 0 2px; color: var(--muted); }
+.dg-res { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.dg-res li { padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.dg-res a { font-family: var(--display); font-weight: 600; font-size: 1.02rem; }
+.dg-res p { margin: 4px 0 2px; font-size: 0.98rem; }
+.dg-res small { font-family: var(--display); color: var(--muted); font-size: 0.78rem; word-break: break-all; }
+@media (max-width: 640px) {
+  .dg-facts div { grid-template-columns: 1fr; gap: 2px; }
+  .dg-table thead { display: none; }
+  .dg-table, .dg-table tbody, .dg-table tr, .dg-table td { display: block; width: 100%; }
+  .dg-table tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .dg-table td { border: 0; padding: 2px 0; }
+  .dg-table td.chs::before { content: attr(data-l) " "; color: var(--muted); }
+  .dg-table td.chs { font-size: 0.86rem; }
+  .dg-rounds { font-size: 0.76rem; }
+  .dg-rounds th, .dg-rounds td { padding: 6px 2px; }
+  .deeper-hero { aspect-ratio: 16 / 9; }
+}
+
+footer.site { border-top: 1px solid var(--line); font-family: var(--display); font-size: 0.8rem; color: var(--muted); }
+footer.site .wrap { padding-top: 24px; padding-bottom: 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+@media (max-width: 960px) {
+  .chapter-grid { grid-template-columns: minmax(0, 1fr); padding-top: 20px; }
+  .guide { display: none; }
+  .guide-mobile { display: block; margin: 0 0 22px; font-family: var(--display); font-size: 0.95rem; }
+  .guide-mobile summary { cursor: pointer; font-weight: 600; padding: 10px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+  .guide-mobile ol { margin: 10px 0 0; padding-left: 1.3em; }
+  .guide-mobile li { margin: 4px 0; }
+  .guide-mobile li button { background: none; border: 0; padding: 2px 0; color: var(--teal); cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 0.18em; }
+  .welcome, .about { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  body { font-size: 1.0625rem; }
+  .cover { grid-template-columns: 1fr; }
+  .cover-img { max-width: 220px; }
+  .feature { grid-template-columns: 1fr; }
+  .navlabel { display: none; }
+  .topbar-inner { gap: 4px; padding: 8px 12px; }
+  .brand { font-size: 0.72rem; letter-spacing: 0.08em; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .band .meta { display: none; }
+  .hero { margin-top: 12px; border-radius: 4px; }
+  .pager { grid-template-columns: 1fr; }
+  .pager .next { grid-column: 1; }
+  .chapmenu-panel { position: fixed; left: 12px; right: 12px; top: 56px; width: auto; max-height: calc(100vh - 68px); max-height: calc(100dvh - 68px); overflow-y: auto; overscroll-behavior: contain; }
+  .types > li { padding-left: 20px; padding-top: 58px; }
+}
+/* ---------- app ---------- */
+.backbtn { display: none; }
+/* ---------- link back to the Visual Bible library ---------- */
+.libbtn { color: var(--muted); padding-left: 8px; padding-right: 12px; margin-left: -8px; border-radius: 6px 0 0 6px; position: relative; }
+.libbtn::after { content: ""; position: absolute; right: 0; top: 7px; bottom: 7px; border-right: 1px solid var(--line); }
+.libbtn:hover, .libbtn:focus-visible { color: var(--teal); }
+.chapmenu-panel .lib-link { margin-top: 8px; color: var(--muted); font-weight: 500; }
+.chapmenu-panel .lib-link:hover { color: var(--teal); }
+@media (max-width: 680px) { .libbtn { margin-left: -4px; padding: 6px 9px 6px 6px; } }
+@media (max-width: 360px) { .topbar-inner .navbtn { padding-left: 6px; padding-right: 6px; } .topbar-inner .libbtn { padding-right: 8px; } }
+@media (max-width: 680px) { .standalone .topbar-inner .navbtn { padding-left: 7px; padding-right: 7px; } .standalone .topbar-inner .libbtn { padding-right: 8px; } }
+@media (max-width: 360px) { .standalone .topbar-inner .navbtn { padding-left: 4px; padding-right: 4px; } .standalone .brand { letter-spacing: 0.03em; } }
+/* brand-fit: tighten a long title only when it would be cut off */
+.brand.fit1 { letter-spacing: 0.02em; }
+.brand.fit2 { letter-spacing: 0; font-size: 0.66rem; }
+.topbar-inner.tight { gap: 2px; }
+.topbar-inner.tight .navbtn { padding-left: 3px; padding-right: 3px; }
+.brand.fit3 { font-size: 0.58rem; }
+.standalone .backbtn:not([hidden]) { display: inline-flex; padding: 6px 8px; margin-left: -6px; }
+.install-card {
+  display: flex; gap: 16px; align-items: flex-start; justify-content: space-between;
+  margin: 20px 0 0; padding: 16px 18px; border-radius: 8px; background: var(--teal-soft); border: 1px solid var(--teal);
+  font-family: var(--display); font-size: 0.95rem; line-height: 1.45;
+}
+.install-card strong { display: block; margin-bottom: 4px; }
+.install-card p { margin: 0; }
+.install-card svg { vertical-align: -3px; }
+.install-card button { flex: none; background: none; border: 0; color: var(--teal); font-weight: 600; cursor: pointer; padding: 4px 0; }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 12px; }
+.steps li { counter-increment: s; position: relative; padding: 14px 18px 14px 58px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-family: var(--display); font-size: 1rem; line-height: 1.45; }
+.steps li::before { content: counter(s); position: absolute; left: 16px; top: 12px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--teal); color: var(--paper); font-weight: 700; font-size: 0.9rem; }
+.steps svg { vertical-align: -3px; }
+.page h2.sub { font-size: 1.15rem; margin: 30px 0 12px; }
+.page ul.notes { font-family: var(--display); font-size: 0.98rem; line-height: 1.5; padding-left: 1.2em; margin: 0 0 1em; }
+.page ul.notes li { margin: 0 0 8px; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50;
+  display: flex; gap: 14px; align-items: center; max-width: calc(100% - 32px);
+  background: var(--ink); color: var(--paper); border-radius: 8px; padding: 12px 16px; font-family: var(--display); font-size: 0.92rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+.toast[hidden] { display: none; }
+.toast button { background: none; border: 0; color: var(--paper); font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0; white-space: nowrap; flex: none; }
+footer.site a { color: inherit; }
+
+/* ---------- highlights ---------- */
+mark.hl { color: inherit; background: transparent; border-radius: 2px; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+mark.hl[data-c="green"] { background: var(--hl-green); }
+mark.hl[data-c="blue"] { background: var(--hl-blue); }
+.hlbar {
+  position: fixed; z-index: 60; display: flex; align-items: center; gap: 2px; padding: 5px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  box-shadow: 0 8px 26px rgba(0,0,0,0.2); font-family: var(--display); font-size: 0.85rem;
+  -webkit-user-select: none; user-select: none; touch-action: manipulation;
+}
+.hlbar[hidden] { display: none; }
+.hlbar button {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 6px 12px;
+  border: 0; border-radius: 999px; background: none; color: var(--ink); cursor: pointer; font-weight: 500; white-space: nowrap;
+}
+.hlbar button:hover, .hlbar button:focus-visible { background: var(--panel); }
+.hlbar .sep { width: 1px; align-self: stretch; margin: 6px 3px; background: var(--line); }
+.sw { display: inline-block; width: 18px; height: 18px; flex: none; border-radius: 50%; border: 1px solid rgba(0,0,0,0.18); vertical-align: -3px; }
+.sw.green { background: var(--hl-green); }
+.sw.blue { background: var(--hl-blue); }
+.hlbar button[aria-pressed="true"] .sw { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--teal); }
+.hl-tools { color: var(--muted); }
+.hl-tools p { margin: 0 0 8px; line-height: 1.4; }
+.hl-tools .hl-count { color: var(--ink); font-variant-numeric: tabular-nums; }
+.linkbtn {
+  background: none; border: 0; padding: 2px 0; margin-right: 14px; color: var(--teal); cursor: pointer;
+  font-family: var(--display); font-size: inherit; text-decoration: underline; text-underline-offset: 0.18em;
+}
+.guide-mobile .hl-tools { margin: 14px 0 4px; padding-top: 10px; border-top: 1px solid var(--line); }
+.guide-mobile .hl-tools h3 { font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 6px; color: var(--muted); }
+/* ---------- study links (below Highlights) ---------- */
+.study-links { margin: 22px 0 0; }
+.study-links ul { list-style: none; margin: 0; padding: 0; }
+.study-links li { margin: 0 0 8px; }
+.study-links a { display: block; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; text-decoration: none; color: var(--teal); font-weight: 600; line-height: 1.3; }
+.study-links a:hover, .study-links a:focus-visible { border-color: var(--teal); background: var(--teal-soft); }
+.study-links small { display: block; margin-top: 2px; font-weight: 400; font-size: 0.78rem; color: var(--muted); }
+.guide-mobile .study-links { margin: 14px 0 4px; padding-top: 10px; border-top: 1px solid var(--line); }
+.guide-mobile .study-links h3 { font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 6px; color: var(--muted); }
+.hl-review { margin: 40px 0 0; padding-top: 8px; border-top: 1px solid var(--line); }
+.hl-review .toolbar { margin-bottom: 18px; }
+.hl-list { list-style: none; padding: 0; margin: 0 0 8px; }
+.hl-list li { display: grid; grid-template-columns: 18px 1fr; gap: 4px 12px; margin: 0 0 16px; }
+.hl-list .sw { margin-top: 5px; }
+.hl-list .hl-text { margin: 0; }
+.hl-list .hl-acts { grid-column: 2; font-size: 0.85rem; }
+.about .ai-note { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+.about .ai-note h3 { color: var(--ink); margin-bottom: 10px; }
+.about .verse-quote { font-style: italic; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="navbtn backbtn" type="button" id="back-btn" aria-label="Back" hidden><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3.5L5.5 9l5.5 5.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <a class="navbtn libbtn" href="https://ralphennis.com/visual-bible" id="nav-library" aria-label="Visual Bible: all books" title="All Visual Bible books"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h3v11H2zM6 2.5h3v11H6z" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linejoin="round"/><path d="M10.2 3.6l2.7-.7 2.3 10.2-2.7.7z" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linejoin="round"/></svg><span class="navlabel">Visual Bible</span></a>
+    <a class="brand" href="#home">Visual <span>Titus</span></a>
+    <details class="chapmenu" id="chapmenu">
+      <summary class="navbtn" id="chapmenu-btn" aria-label="Choose a chapter">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M2 8h12M2 13h12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+        <span class="navlabel">Chapters</span>
+      </summary>
+      <div class="chapmenu-panel">
+        <p>Titus</p>
+        <div class="chapgrid" id="chapgrid"></div>
+        <div class="end-links"><a class="deeper-link" href="#summary" id="nav-summary">Summary</a><a class="deeper-link" href="#deeper" id="nav-deeper">Going Deeper</a></div><a class="deeper-link lib-link" href="https://ralphennis.com/visual-bible">← All Visual Bible books</a>
+      </div>
+    </details>
+    <a class="navbtn" href="#discussion" id="nav-discussion"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg><span class="navlabel">Group guide</span></a>
+    <a class="navbtn" href="#responses" id="nav-responses"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13.5V3.5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v10l-5-3z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg><span class="navlabel">My responses</span> <span class="count" id="resp-count">0</span></a>
+    <button class="navbtn" type="button" id="search-btn" aria-expanded="false" aria-controls="searchbar"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="navlabel">Search</span></button>
+  </div>
+  <div class="searchbar" id="searchbar" hidden>
+    <div class="searchbar-inner">
+      <label class="sr-only" for="search-input">Search Titus and the reflection questions</label>
+      <input id="search-input" type="search" placeholder="Search the text and questions, e.g. “grace”, “good works”, “elders”" autocomplete="off">
+      <ul class="results" id="results"></ul>
+      <p class="results-note" id="results-note"></p>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>Visual Titus · Photographs from <a href="https://pixabay.com">Pixabay</a> · <a href="#credits">Photo credits</a></span>
+    <span>Scripture: World English Bible (WEB), public domain.</span>
+    <a href="https://ralphennis.com/visual-bible">Visual Bible Project: all books</a>
+    <a href="#install">Install Visual Titus on your phone</a>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" id="toast-btn"></button></div>
+
+<script type="application/json" id="book-data">{"cover":{"src":"img/cover.jpg","w":853,"h":1280,"alt":"A village on a bay along the coast of Crete"},"coverAlt":"A village on a bay along the coast of Crete","welcome":["Paul wrote to Titus, his coworker on the island of Crete, where he had left him to organize the young churches. Titus was to appoint faithful leaders and teach every believer how to live. At the center of the letter is the Good News: “For the grace of God has appeared, bringing salvation to all men” (2:11), and God saved us “not by works of righteousness which we did ourselves, but according to his mercy” (3:5). Because of this grace, God’s people are to be “ready for every good work” (3:1).","Visual Titus sets the full text of Titus, in the World English Bible, beside photographs and questions for reflection. The photographs are not pictures of Bible scenes. They are images from everyday life, chosen to help you connect your own life with the message of Titus.","As you read, take time with each image. Notice what you see and what you feel. The questions are marked HEAD, HEART and ACTION. Head questions help you understand what the passage says. Heart questions invite you to notice your feelings and attitudes before God. Action questions ask what you will do in response. Use them on your own, with a friend or in a group. The goal is to link LIFE and SCRIPTURE through IMAGES.","You can write your responses right on the page, in the boxes beneath each question, and highlight words in the text that speak to you.","At the end of the book, after Titus 3, you will find two more sections. The Summary reviews the Master Questions for the whole book of Titus, with boxes for your responses. Going Deeper is a short study guide with an overview of the author and the book, historical and cultural insights, a chart of the whole book, its major themes and emotions, and free online resources such as Blue Letter Bible, commentaries and videos."],"strips":[{"src":"img/welcome-1.jpg","w":853,"h":1280,"alt":"The old lighthouse at the harbor of Chania, Crete"},{"src":"img/welcome-2.jpg","w":960,"h":1280,"alt":"An ancient olive tree in a green field"},{"src":"img/welcome-3.jpg","w":960,"h":1280,"alt":"Stone steps climbing a grassy hillside"}],"chapters":[{"num":1,"hero":{"src":"img/tit01-hero.jpg","w":1100,"h":733,"alt":"A mountain village among the hills of Crete"},"blocks":[{"type":"h2","text":"Greeting"},{"type":"p","html":"<sup class=\"v\">1<\/sup> Paul, a servant of God, and an apostle of Jesus Christ, according to the faith of God’s chosen ones, and the knowledge of the truth which is according to godliness,"},{"type":"img","src":"img/tit01-v02.jpg","w":1100,"h":826,"alt":"Two people shaking hands"},{"type":"p","html":"<sup class=\"v\">2<\/sup> in hope of eternal life, which God, who can’t lie, promised before time began; <sup class=\"v\">3<\/sup> but in his own time revealed his word in the message with which I was entrusted according to the commandment of God our Savior; <sup class=\"v\">4<\/sup> to Titus, my true child according to a common faith: Grace, mercy, and peace from God the Father and the Lord Jesus Christ our Savior."},{"type":"q","id":"1.1","field":"q1","text":"<b>Head:<\/b> Consider the image of the handshake. Our faith rests on the “hope of eternal life, which God, who can’t lie, promised before time began” (v. 2). Why does it matter that our hope rests on the promise of a God who cannot lie?"},{"type":"q","id":"1.2","field":"q2","text":"<b>Heart:<\/b> Which of God’s promises do you most need to trust today?"},{"type":"h2","text":"Elders for Every City"},{"type":"p","html":"<sup class=\"v\">5<\/sup> I left you in Crete for this reason, that you would set in order the things that were lacking and appoint elders in every city, as I directed you, <sup class=\"v\">6<\/sup> if anyone is blameless, the husband of one wife, having children who believe, who are not accused of loose or unruly behavior."},{"type":"q","id":"1.3","field":"q3","text":"<b>Action:<\/b> Look at the image that opens this chapter. Paul left Titus in Crete to “set in order the things that were lacking and appoint elders in every city” (v. 5). What is lacking or out of order in your life or your church that God may be calling you to help set right?"},{"type":"img","src":"img/tit01-v07.jpg","w":1100,"h":703,"alt":"A pile of old iron keys"},{"type":"p","html":"<sup class=\"v\">7<\/sup> For the overseer must be blameless, as God’s steward, not self-pleasing, not easily angered, not given to wine, not violent, not greedy for dishonest gain; <sup class=\"v\">8<\/sup> but given to hospitality, a lover of good, sober minded, fair, holy, self-controlled, <sup class=\"v\">9<\/sup> holding to the faithful word which is according to the teaching, that he may be able to exhort in the sound doctrine, and to convict those who contradict him."},{"type":"q","id":"1.4","field":"q4","text":"<b>Head:<\/b> Consider the image of the keys. An overseer must be “blameless, as God’s steward” (v. 7). What does it mean to be God’s steward? Why does Paul stress character so strongly?"},{"type":"q","id":"1.5","field":"q5","text":"<b>Heart:<\/b> Read the qualities in verses 7 and 8. Which one do you most want God to grow in you right now? Why?"},{"type":"q","id":"1.6","field":"q6","text":"<b>Action:<\/b> An overseer is to be “given to hospitality, a lover of good” (v. 8). How will you show hospitality to someone this week?"},{"type":"q","id":"1.7","field":"q7","text":"<b>Head:<\/b> A leader must be “holding to the faithful word which is according to the teaching” (v. 9). Why is it important for leaders to know and hold firmly to sound teaching?"},{"type":"q","id":"1.8","field":"q8","text":"<b>Action:<\/b> Look again at the image of the handshake. A leader in the church must be “holding to the faithful word” (v. 9). How can you hold more firmly to God’s word this week?"},{"type":"h2","text":"Rebuking False Teachers"},{"type":"p","html":"<sup class=\"v\">10<\/sup> For there are also many unruly men, vain talkers and deceivers, especially those of the circumcision,"},{"type":"img","src":"img/tit01-v11.jpg","w":1100,"h":736,"alt":"An ornate carnival mask with red feathers"},{"type":"p","html":"<sup class=\"v\">11<\/sup> whose mouths must be stopped: men who overthrow whole houses, teaching things which they ought not, for dishonest gain’s sake. <sup class=\"v\">12<\/sup> One of them, a prophet of their own, said, “Cretans are always liars, evil beasts, and idle gluttons.” <sup class=\"v\">13<\/sup> This testimony is true. For this cause, reprove them sharply, that they may be sound in the faith, <sup class=\"v\">14<\/sup> not paying attention to Jewish fables and commandments of men who turn away from the truth."},{"type":"q","id":"1.9","field":"q9","text":"<b>Head:<\/b> Look at the image of the mask. Paul warns of “vain talkers and deceivers” (v. 10) who teach “for dishonest gain’s sake” (v. 11). How can you tell the difference between someone who speaks truth and someone who only sounds convincing?"},{"type":"img","src":"img/tit01-v15.jpg","w":1100,"h":619,"alt":"Clear water pouring into a glass"},{"type":"p","html":"<sup class=\"v\">15<\/sup> To the pure, all things are pure; but to those who are defiled and unbelieving, nothing is pure; but both their mind and their conscience are defiled."},{"type":"q","id":"1.10","field":"q10","text":"<b>Heart:<\/b> Consider the image of the clear water. “To the pure, all things are pure; but to those who are defiled and unbelieving, nothing is pure” (v. 15). How does the condition of your heart shape the way you see the world?"},{"type":"img","src":"img/tit01-v16.jpg","w":1100,"h":733,"alt":"An apple rotting from the inside"},{"type":"p","html":"<sup class=\"v\">16<\/sup> They profess that they know God, but by their deeds they deny him, being abominable, disobedient, and unfit for any good work."},{"type":"q","id":"1.11","field":"q11","text":"<b>Action:<\/b> Look at the image of the apple. “They profess that they know God, but by their deeds they deny him” (v. 16). Where might your actions not match what you say you believe? What will you change this week?"}],"prayer":"God, you cannot lie, and you promised eternal life before time began (1:2). Give me wisdom as I read, and help me hold firmly to your faithful word."},{"num":2,"hero":{"src":"img/tit02-hero.jpg","w":1100,"h":734,"alt":"Two older men walking together along a path"},"blocks":[{"type":"h2","text":"Sound Teaching for Every Age"},{"type":"p","html":"<sup class=\"v\">1<\/sup> But say the things which fit sound doctrine, <sup class=\"v\">2<\/sup> that older men should be temperate, sensible, sober minded, sound in faith, in love, and in perseverance:"},{"type":"q","id":"2.1","field":"q12","text":"<b>Head:<\/b> Look at the image that opens this chapter. Older men are to be “temperate, sensible, sober minded, sound in faith, in love, and in perseverance” (v. 2). Why are these qualities so important in the later years of life?"},{"type":"img","src":"img/tit02-v03.jpg","w":1100,"h":733,"alt":"A grandmother, mother and daughter cooking together"},{"type":"p","html":"<sup class=\"v\">3<\/sup> and that older women likewise be reverent in behavior, not slanderers nor enslaved to much wine, teachers of that which is good, <sup class=\"v\">4<\/sup> that they may train the young wives to love their husbands, to love their children, <sup class=\"v\">5<\/sup> to be sober minded, chaste, workers at home, kind, being in subjection to their own husbands, that God’s word may not be blasphemed. <sup class=\"v\">6<\/sup> Likewise, exhort the younger men to be sober minded."},{"type":"q","id":"2.2","field":"q13","text":"<b>Heart:<\/b> Consider the image of the grandmother and granddaughter. Older women are to be “teachers of that which is good” (v. 3). Who has taught you what is good by their words and their example? Thank God for them."},{"type":"q","id":"2.3","field":"q14","text":"<b>Action:<\/b> Whom could you encourage or teach, as the older women and men in this chapter were to do for the younger? What will you do this week?"},{"type":"q","id":"2.4","field":"q15","text":"<b>Heart:<\/b> “Likewise, exhort the younger men to be sober minded” (v. 6). Where do you need more self-control in your life right now?"},{"type":"h2","text":"An Example of Good Works"},{"type":"img","src":"img/tit02-v07.jpg","w":1100,"h":734,"alt":"Footprints in wet sand at the edge of the sea"},{"type":"p","html":"<sup class=\"v\">7<\/sup> In all things be showing yourself an example of good works. In your teaching, be showing integrity, seriousness, incorruptibility, <sup class=\"v\">8<\/sup> and soundness of speech that can’t be condemned, that he who opposes you may be ashamed, having no evil thing to say about us. <sup class=\"v\">9<\/sup> Exhort servants to be in subjection to their own masters and to be well-pleasing in all things, not contradicting,"},{"type":"q","id":"2.5","field":"q16","text":"<b>Action:<\/b> Look at the image of the footprints. “In all things be showing yourself an example of good works” (v. 7). Who is watching your life? What example will you set for them this week?"},{"type":"img","src":"img/tit02-v10.jpg","w":1100,"h":748,"alt":"An elderly tailor at work in his shop"},{"type":"p","html":"<sup class=\"v\">10<\/sup> not stealing, but showing all good fidelity, that they may adorn the doctrine of God, our Savior, in all things."},{"type":"q","id":"2.6","field":"q17","text":"<b>Head:<\/b> Consider the image of the craftsman. Workers were to show “all good fidelity, that they may adorn the doctrine of God, our Savior, in all things” (v. 10). How can faithful, honest work make the gospel attractive to others?"},{"type":"q","id":"2.7","field":"q18","text":"<b>Action:<\/b> How can you “adorn the doctrine of God” (v. 10) in your work or daily responsibilities this week?"},{"type":"h2","text":"The Grace of God Has Appeared"},{"type":"img","src":"img/tit02-v11.jpg","w":1100,"h":553,"alt":"Sunrise lighting a mountain peak above the clouds"},{"type":"p","html":"<sup class=\"v\">11<\/sup> For the grace of God has appeared, bringing salvation to all men, <sup class=\"v\">12<\/sup> instructing us to the intent that, denying ungodliness and worldly lusts, we would live soberly, righteously, and godly in this present age;"},{"type":"q","id":"2.8","field":"q19","text":"<b>Heart:<\/b> Look at the image of the sunrise. “For the grace of God has appeared, bringing salvation to all men” (v. 11). How has God’s grace appeared in your own life?"},{"type":"q","id":"2.9","field":"q20","text":"<b>Head:<\/b> Grace is “instructing us” to deny “ungodliness and worldly lusts” (v. 12). How does God’s grace not only forgive us but also train us to live differently?"},{"type":"q","id":"2.10","field":"q21","text":"<b>Heart:<\/b> Look again at the image of the sunrise on the mountain. Grace teaches us to “live soberly, righteously, and godly in this present age” (v. 12). Which of these do you most want grace to teach you now?"},{"type":"img","src":"img/tit02-v13.jpg","w":1100,"h":733,"alt":"A man looking out over the sea"},{"type":"p","html":"<sup class=\"v\">13<\/sup> looking for the blessed hope and appearing of the glory of our great God and Savior, Jesus Christ,"},{"type":"q","id":"2.11","field":"q22","text":"<b>Heart:<\/b> Consider the image of the man looking out to sea. We are “looking for the blessed hope and appearing of the glory of our great God and Savior, Jesus Christ” (v. 13). How does looking forward to Christ’s return give you hope today?"},{"type":"img","src":"img/tit02-v14.jpg","w":1100,"h":825,"alt":"Volunteers clearing litter from a stream"},{"type":"p","html":"<sup class=\"v\">14<\/sup> who gave himself for us, that he might redeem us from all iniquity, and purify for himself a people for his own possession, zealous for good works."},{"type":"q","id":"2.12","field":"q23","text":"<b>Action:<\/b> Look at the image of the volunteers. Christ gave himself to make us “a people for his own possession, zealous for good works” (v. 14). What good work will you do eagerly this week?"},{"type":"p","html":"<sup class=\"v\">15<\/sup> Say these things and exhort and reprove with all authority. Let no one despise you."}],"prayer":"Father in heaven, your grace has appeared, bringing salvation to all people (2:11). Give me wisdom as I read, and help me live in a way that makes your teaching beautiful."},{"num":3,"hero":{"src":"img/tit03-hero.jpg","w":1100,"h":733,"alt":"A hand reaching out to help another"},"blocks":[{"type":"h2","text":"Ready for Every Good Work"},{"type":"p","html":"<sup class=\"v\">1<\/sup> Remind them to be in subjection to rulers and to authorities, to be obedient, to be ready for every good work, <sup class=\"v\">2<\/sup> to speak evil of no one, not to be contentious, to be gentle, showing all humility toward all men."},{"type":"q","id":"3.1","field":"q24","text":"<b>Action:<\/b> Look at the image that opens this chapter. Believers are to be “ready for every good work” (v. 1). What good work might God put in front of you this week? How will you be ready?"},{"type":"q","id":"3.2","field":"q25","text":"<b>Heart:<\/b> We are “to speak evil of no one, not to be contentious, to be gentle, showing all humility toward all men” (v. 2). Whom do you find it hardest to speak kindly about? Ask God to soften your heart toward them."},{"type":"h2","text":"Saved by His Mercy"},{"type":"img","src":"img/tit03-v03.jpg","w":1100,"h":733,"alt":"A tangled heap of fishing nets and rope"},{"type":"p","html":"<sup class=\"v\">3<\/sup> For we were also once foolish, disobedient, deceived, serving various lusts and pleasures, living in malice and envy, hateful, and hating one another. <sup class=\"v\">4<\/sup> But when the kindness of God our Savior and his love toward mankind appeared,"},{"type":"q","id":"3.3","field":"q26","text":"<b>Head:<\/b> Consider the image of the tangled rope. Paul writes, “we were also once foolish, disobedient, deceived, serving various lusts and pleasures” (v. 3). Why does remembering what we once were help us treat others with gentleness?"},{"type":"img","src":"img/tit03-v05.jpg","w":1100,"h":909,"alt":"Water poured into cupped hands"},{"type":"p","html":"<sup class=\"v\">5<\/sup> not by works of righteousness which we did ourselves, but according to his mercy, he saved us through the washing of regeneration and renewing by the Holy Spirit,"},{"type":"q","id":"3.4","field":"q27","text":"<b>Head:<\/b> Look at the image of the water poured over the hands. God saved us “not by works of righteousness which we did ourselves, but according to his mercy,” through “the washing of regeneration and renewing by the Holy Spirit” (v. 5). How do the Father, the Son and the Holy Spirit each take part in our salvation in verses 4 to 6?"},{"type":"q","id":"3.5","field":"q28","text":"<b>Heart:<\/b> How does it feel to know that God saved you because of his mercy and not because of your own good works?"},{"type":"img","src":"img/tit03-v06.jpg","w":1100,"h":728,"alt":"Heavy rain falling"},{"type":"p","html":"<sup class=\"v\">6<\/sup> whom he poured out on us richly, through Jesus Christ our Savior; <sup class=\"v\">7<\/sup> that being justified by his grace, we might be made heirs according to the hope of eternal life. <sup class=\"v\">8<\/sup> This saying is faithful, and concerning these things I desire that you affirm confidently, so that those who have believed God may be careful to maintain good works. These things are good and profitable to men;"},{"type":"q","id":"3.6","field":"q29","text":"<b>Heart:<\/b> Consider the image of the rain. God poured out the Holy Spirit “on us richly, through Jesus Christ our Savior” (v. 6). Where do you need a fresh outpouring of God’s Spirit in your life?"},{"type":"q","id":"3.7","field":"q30","text":"<b>Head:<\/b> “Being justified by his grace, we might be made heirs according to the hope of eternal life” (v. 7). What does it mean to be justified? What does it mean to be an heir?"},{"type":"q","id":"3.8","field":"q31","text":"<b>Action:<\/b> Paul wants believers to “be careful to maintain good works” (v. 8). Which good work have you let slip? How will you take it up again this week?"},{"type":"q","id":"3.9","field":"q32","text":"<b>Heart:<\/b> Look again at the image of the water poured into cupped hands. “Being justified by his grace, we might be made heirs according to the hope of eternal life” (v. 7). What does it mean to you to be one of God’s heirs?"},{"type":"h2","text":"Final Instructions"},{"type":"img","src":"img/tit03-v09.jpg","w":1100,"h":587,"alt":"Two people standing apart with arms crossed"},{"type":"p","html":"<sup class=\"v\">9<\/sup> but shun foolish questionings, genealogies, strife, and disputes about the law; for they are unprofitable and vain. <sup class=\"v\">10<\/sup> Avoid a factious man after a first and second warning, <sup class=\"v\">11<\/sup> knowing that such a one is perverted and sins, being self-condemned."},{"type":"q","id":"3.10","field":"q33","text":"<b>Action:<\/b> Look at the image of the two people at odds. “Shun foolish questionings, genealogies, strife, and disputes about the law; for they are unprofitable and vain” (v. 9). Is there a pointless argument you need to step away from? What will you do instead?"},{"type":"p","html":"<sup class=\"v\">12<\/sup> When I send Artemas to you, or Tychicus, be diligent to come to me to Nicopolis, for I have determined to winter there. <sup class=\"v\">13<\/sup> Send Zenas, the lawyer, and Apollos on their journey speedily, that nothing may be lacking for them."},{"type":"img","src":"img/tit03-v14.jpg","w":1100,"h":733,"alt":"Ripe apples on a branch"},{"type":"p","html":"<sup class=\"v\">14<\/sup> Let our people also learn to maintain good works for necessary uses, that they may not be unfruitful."},{"type":"q","id":"3.11","field":"q34","text":"<b>Heart:<\/b> Consider the image of the fruit tree. “Let our people also learn to maintain good works for necessary uses, that they may not be unfruitful” (v. 14). Where do you long to see more fruit in your life?"},{"type":"p","html":"<sup class=\"v\">15<\/sup> All who are with me greet you. Greet those who love us in faith. Grace be with you all. Amen."},{"type":"q","id":"3.12","field":"q35","text":"<b>Action:<\/b> As you finish Titus, what is one thing you will do differently because of this letter?"}],"prayer":"God, you saved us not by our works but by your mercy (3:5). Give me wisdom as I read, and make me ready for every good work."}],"discussion":{"intro":"Linking LIFE and SCRIPTURE using IMAGES is best done by asking questions. Visual Titus provides many such questions within the chapters. Below are ten types of image-based questions. These types and examples can help you craft your own questions as you lead group discussions and reflect personally on a passage.","types":[["Image to Story",null,["What story do you see in this image?","If an image is worth a thousand words, what words would you put with this image?"]],["Response to Image",null,["How do you respond to this image?","What emotions or feelings surface in you as you look at the picture?","How might these emotions link to your life story?"]],["Imaginations","a mental image, without looking at a picture",["As you consider the Bible story, how would you imagine it playing out?","How might you imagine yourself in that story?"]],["Link Image to Person",null,["If you put yourself in this picture, where would you be?","What would you be feeling? Thinking? Doing? Saying?","How might this image connect with your longings as a human being? (Consider longings such as: belong, intimacy, protect, provide, build, order, nurture, change, justice, mercy, explore, know, create, transcend.)","What message does this image convey? How might the image appeal to your decisions in life (choice of friends, career, purchases)?"]],["Link Image to Concept",null,["As you look at this image, how might it connect with the concept of grace, mercy, identity or power?","Consider these deep metaphors: balance, transformation, journey, container, connection, resource, control. (Gerald and Lindsay Zaltman, 2008). Which metaphor best relates to this image? Explain."]],["Link Image to Attractions, Aversions and Decisions",null,["Are you attracted to this image? If so, why? How do you usually manage your attractions?","Do you dislike this image? If so, why? How do you usually manage your aversions?","How might this image influence the way you make decisions?"]],["Link Image to God",null,["Where would you imagine God in this picture?","What is he doing? Thinking? Feeling? Saying? Explain why."]],["Link Image to Bible",null,["How do you see this image connecting with this passage?","What image might better connect with this passage for you?"]],["Link Image to Culture",null,["Our culture surrounds us with images. Which images in the past week relate to this passage? How did you respond to them?","What is the message of that image from the culture?","Does that cultural message align with the message of the Bible? Explain."]],["Link Image to Transformation",null,["As you reflect on this image and the passage, what surfaces in your heart? Where are you open to change, or closed to change?","How do this image and passage shape your view of God and his purposes? Is your heart aligned with God’s purposes?","How might this image encourage you in your daily walk with God?"]]]},"credits":[{"where":"Cover","desc":"A village on a bay along the coast of Crete","page":"https://pixabay.com/photos/loutro-4973509/","user":""},{"where":"Welcome page","desc":"The old lighthouse at the harbor of Chania, Crete","page":"https://pixabay.com/photos/lighthouse-5697134/","user":""},{"where":"Welcome page","desc":"An ancient olive tree in a green field","page":"https://pixabay.com/photos/tribe-1117668/","user":""},{"where":"Welcome page","desc":"Stone steps climbing a grassy hillside","page":"https://pixabay.com/photos/stone-stairway-437311/","user":""},{"where":"Titus 1, opening photo","desc":"A mountain village among the hills of Crete","page":"https://pixabay.com/photos/greece-7160331/","user":""},{"where":"Titus 1, Greeting","desc":"Two people shaking hands","page":"https://pixabay.com/photos/handshake-3298455/","user":""},{"where":"Titus 1, Elders for Every City","desc":"A pile of old iron keys","page":"https://pixabay.com/photos/key-3497145/","user":""},{"where":"Titus 1, Rebuking False Teachers","desc":"An ornate carnival mask with red feathers","page":"https://pixabay.com/photos/venetian-mask-1283163/","user":""},{"where":"Titus 1, Rebuking False Teachers","desc":"Clear water pouring into a glass","page":"https://pixabay.com/photos/glass-1206584/","user":""},{"where":"Titus 1, Rebuking False Teachers","desc":"An apple rotting from the inside","page":"https://pixabay.com/photos/apple-6939451/","user":""},{"where":"Titus 2, opening photo","desc":"Two older men walking together along a path","page":"https://pixabay.com/photos/elderly-couple-7455215/","user":""},{"where":"Titus 2, Sound Teaching for Every Age","desc":"A grandmother, mother and daughter cooking together","page":"https://pixabay.com/photos/couple-9998434/","user":""},{"where":"Titus 2, An Example of Good Works","desc":"Footprints in wet sand at the edge of the sea","page":"https://pixabay.com/photos/footprints-8446394/","user":""},{"where":"Titus 2, An Example of Good Works","desc":"An elderly tailor at work in his shop","page":"https://pixabay.com/photos/tailor-2778734/","user":""},{"where":"Titus 2, The Grace of God Has Appeared","desc":"Sunrise lighting a mountain peak above the clouds","page":"https://pixabay.com/photos/sunset-2582691/","user":""},{"where":"Titus 2, The Grace of God Has Appeared","desc":"A man looking out over the sea","page":"https://pixabay.com/photos/man-792821/","user":""},{"where":"Titus 2, The Grace of God Has Appeared","desc":"Volunteers clearing litter from a stream","page":"https://pixabay.com/photos/cleanup-342706/","user":""},{"where":"Titus 3, opening photo","desc":"A hand reaching out to help another","page":"https://pixabay.com/photos/hand-5216581/","user":""},{"where":"Titus 3, Saved by His Mercy","desc":"A tangled heap of fishing nets and rope","page":"https://pixabay.com/photos/fishing-net-6670247/","user":""},{"where":"Titus 3, Saved by His Mercy","desc":"Water poured into cupped hands","page":"https://pixabay.com/photos/hand-1576418/","user":""},{"where":"Titus 3, Saved by His Mercy","desc":"Heavy rain falling","page":"https://pixabay.com/photos/rain-316579/","user":""},{"where":"Titus 3, Final Instructions","desc":"Two people standing apart with arms crossed","page":"https://pixabay.com/photos/couple-4641033/","user":""},{"where":"Titus 3, Final Instructions","desc":"Ripe apples on a branch","page":"https://pixabay.com/photos/apple-4055926/","user":""}],"master":{"welcome":"Master Questions. Three questions go with you through the whole book. You will find them again at the end of every chapter, with a box for your response, and the Summary after Titus 3 reviews them for the whole book. Responses and highlights are kept on this device only.","after":2,"chapter":"Step back and look at Titus {n} as a whole.","items":[["head","HEAD","What was the historical and cultural context of the original readers? What did this passage mean to them? (Context can be hard to know for sure, but it is important and helpful to consider.)"],["heart","HEART","What does this passage reveal about who God is? How does my heart respond to who He is? Is my heart open to Him as He reveals Himself? Am I judging God?"],["action","ACTION","What actions is God impressing on me to take? What should I carry with me into the future from this book?"]]},"summary":{"img":null,"intro":"You have read all 3 chapters of Titus. This Summary looks back over the whole book through the three Master Questions. Read each review, then write your own response in the boxes at the end.","respond":"Now answer the Master Questions for the whole book of Titus.","parts":[["head","Here is what we can say about Titus and the churches he served.",[["Titus","Titus was a Gentile believer and a trusted coworker of Paul, who calls him “my true child” (1:4; Galatians 2:3)."],["The island of Crete","Crete is a large island in the Mediterranean Sea, south of Greece. Paul left Titus there to organize the churches (1:5)."],["A hard place","Paul quotes a Cretan poet who said his own people were liars, and Paul agrees that the description fits (1:12–13)."],["False teachers","Some were teaching for money, stirring up arguments and upsetting whole households (1:10–11; 3:9)."],["What the letter meant to them","God’s grace saves people and trains them to live good lives. Titus was to appoint faithful elders and teach every group in the church to live in a way that makes the Good News attractive (1:5; 2:10–12; 3:4–8)."]],"Knowing their world helps you hear Titus as they did. Then ask what God is saying to you through it."],["heart","“For the grace of God has appeared, bringing salvation to all men” (2:11). Here is what Titus shows about who God is.",[["He cannot lie","“God, who can’t lie, promised before time began” (1:2)."],["He is our Savior","“God our Savior” (1:3)."],["His grace trains us","“instructing us to the intent that, denying ungodliness and worldly lusts, we would live soberly” (2:12)."],["Christ gave himself for us","“who gave himself for us, that he might redeem us from all iniquity” (2:14)."],["He is kind and loving","“the kindness of God our Savior and his love toward mankind appeared” (3:4)."],["He saves by mercy","“according to his mercy, he saved us” (3:5)."],["He gives his Spirit richly","“whom he poured out on us richly” (3:6)."],["He makes us heirs","“we might be made heirs according to the hope of eternal life” (3:7)."]],"Am I judging God? Paul says that some “profess that they know God, but by their deeds they deny him” (1:16), and that a divisive person should be rejected after two warnings (3:10). These parts can be hard to accept. How does your heart respond to who God is? Is your heart open to him, or are you judging him?"],["action","Titus calls God’s people to be ready for every good work. Here are steps the letter impresses on its readers.",[["Hold to God’s word","“holding to the faithful word” (1:9)."],["Teach what is sound","“say the things which fit sound doctrine” (2:1)."],["Be an example","“an example of good works” (2:7)."],["Live a self-controlled life","“live soberly, righteously, and godly in this present age” (2:12)."],["Be ready to do good","“to be ready for every good work” (3:1)."],["Be gentle","“to be gentle, showing all humility toward all men” (3:2)."],["Avoid foolish arguments","“shun foolish questionings” (3:9)."],["Meet real needs","“maintain good works for necessary uses” (3:14)."]],"Carry this with you: “according to his mercy, he saved us” (3:5)."]]},"deeper":{"img":null,"intro":"Going Deeper is a short study guide to the whole letter to Titus. Use it after you finish reading, or alongside it, to see the big picture: who wrote it and when, the world of the churches on Crete, how the letter is built, the themes and emotions that run through it, and free websites for further study.","sections":[["overview","Author and book overview"],["history","Historical and cultural insights"],["chart","Chart of the book"],["themes","Major themes and emotions"],["resources","Free resources online"]],"overviewLead":"Titus is a short letter from Paul to his coworker Titus, whom he had left on the island of Crete to organize the young churches there. Paul tells him to appoint godly elders, to silence false teachers, and to teach every group in the church how to live. At the center of the letter are two great summaries of the Good News: God’s grace has appeared, and he saved us by his mercy, not by our works.","overview":[["Author","Paul, “a servant of God” (1:1)."],["Date","About A.D. 62–64, between Paul’s first and second imprisonments in Rome, around the time of 1 Timothy."],["Place","Crete, a large island in the Mediterranean Sea, south of Greece (1:5)."],["First reader","Titus, a Gentile believer and trusted coworker, and through him the churches of Crete (1:4; 2 Corinthians 8:23)."],["Purpose","To help Titus appoint elders, correct false teachers, and teach believers to live lives of good works that show the beauty of the Good News (1:5, 11; 2:1, 10; 3:8)."],["Key verses","1:2; 1:5; 1:15–16; 2:11–14; 3:4–7; 3:8."],["How the book is built","Chapter 1: elders for every city and a warning about false teachers. Chapter 2: sound teaching for every age, and the grace of God. Chapter 3: good works, God’s mercy and final instructions."],["Titus and Jesus","Paul calls both God and Jesus “Savior” (1:3–4; 2:10, 13; 3:4, 6). Believers wait for the “appearing of the glory of our great God and Savior, Jesus Christ” (2:13)."]],"history":[["Crete","Crete had many towns and a mixed population of Greeks and Jews. People from Crete were in Jerusalem at Pentecost (Acts 2:11)."],["A poet’s proverb","Paul quotes a Cretan poet, probably Epimenides, who said, “Cretans are always liars, evil beasts, and idle gluttons” (1:12)."],["Elders in every city","The churches were spread through Crete’s towns, and each needed faithful leaders (1:5)."],["Myths and rules","Some teachers mixed the Good News with “Jewish fables” and arguments about genealogies and the law (1:14; 3:9)."],["Households","Paul teaches older and younger men and women, and slaves, so that no one would speak against God’s word (2:1–10)."],["Nicopolis","Paul planned to spend the winter in Nicopolis, a city on the west coast of Greece, and asked Titus to meet him there (3:12)."]],"chart":[["Greeting","1:1–4",1,4,"Paul greets Titus with the hope of eternal life.","1:2","“God, who can’t lie”"],["Elders for every city","1:5–9",1,5,"The character of a faithful overseer.","1:9","“holding to the faithful word”"],["False teachers","1:10–16",1,7,"Deceivers must be corrected.","1:16","“by their deeds they deny him”"],["Every age","2:1–10",2,10,"Sound teaching for older and younger, and for slaves.","2:7","“an example of good works”"],["Grace has appeared","2:11–15",2,5,"God’s grace saves and trains us.","2:11","“the grace of God has appeared”"],["Saved by mercy","3:1–8",3,8,"God saved us by his mercy; devote yourselves to good works.","3:5","“according to his mercy”"],["Final words","3:9–15",3,7,"Avoid arguments, help others, and greetings.","3:14","“maintain good works”"]],"chartLead":"The whole book of Titus, drawn to scale by verses. Tap a color to open that part of the book.","chartLabel":"Chart of the book of Titus","ticks":[["Titus 1",0],["2",51.09],["3",100]],"refHead":"Passage","refWord":"Titus","roundsTitle":"Teaching for every group","roundsHead":["Group","Paul’s instruction","Why it matters","Key words"],"roundsEmph":[],"rounds":[["Older men","Be steady and sound in faith","Maturity shows the Good News","“temperate, sensible, sober minded” (2:2)"],["Older women","Be reverent and teach what is good","They train the next generation","“teachers of that which is good” (2:3)"],["Younger women","Love your families","So that God’s word is not spoken against","“to love their husbands, to love their children” (2:4)"],["Younger men","Be sensible","Self-control honors God","“to be sober minded” (2:6)"],["Titus","Be an example","Opponents will have nothing bad to say","“an example of good works” (2:7)"],["Slaves","Be trustworthy","They make the teaching attractive","“adorn the doctrine of God, our Savior” (2:10)"]],"roundsNote":"Every group has a part to play. Paul’s reason is the same throughout: that believers’ lives would make the teaching about God our Savior attractive (2:5, 8, 10).","themes":[["Hope of eternal life","“in hope of eternal life” (1:2)."],["Faithful leaders","“appoint elders in every city” (1:5)."],["Sound teaching","“the sound doctrine” (1:9)."],["Grace","“the grace of God has appeared” (2:11)."],["The blessed hope","“looking for the blessed hope” (2:13)."],["Good works","“zealous for good works” (2:14)."],["Gentleness","“showing all humility toward all men” (3:2)."],["Mercy and new birth","“the washing of regeneration and renewing by the Holy Spirit” (3:5)."]],"emotionsTitle":"Emotions: hope, anger, kindness and mercy","emotionsLead":"Titus is a practical letter, but it touches the heart. Paul names the anger, greed, envy and hatred that once ruled our lives, and sets beside them the kindness and mercy of God. He calls believers to gentleness, humility, love and a hope that looks forward. Follow these feelings through the letter, and let them help you bring your own feelings to God.","emotions":[["Hope","1:2"],["Anger","1:7"],["Greed","1:11"],["Reverence","2:3"],["Love","2:4"],["Self-control","2:5"],["Eagerness","2:14"],["Gentleness","3:2"],["Humility","3:2"],["Envy","3:3"],["Hatred","3:3"],["Kindness","3:4"],["Mercy","3:5"]],"resourcesLead":"These free websites can help you study Titus further. They are independent of Visual Titus, and you need an internet connection to open them.","resources":[["Blue Letter Bible: Titus with Greek word study","https://www.blueletterbible.org/kjv/tit/1/1/ss1/","Read Titus with Strong’s numbers linked to Greek definitions, plus cross-references and commentaries for every verse."],["Blue Letter Bible: Introduction to Titus","https://www.blueletterbible.org/esv-study-bible/new-testament/introductions/introduction-to-titus.cfm","The ESV Global Study Bible’s introduction, with author, date, themes and an outline of the letter."],["Matthew Henry’s Commentary on Titus","https://www.biblegateway.com/resources/matthew-henry/Titus","A classic devotional commentary from the early 1700s, chapter by chapter."],["Enduring Word Commentary on Titus","https://enduringword.com/bible-commentary/titus-1/","David Guzik’s verse-by-verse commentary, with video and audio teaching."],["BibleProject: Titus","https://bibleproject.com/explore/video/titus/","A short animated overview of the letter to Titus and its flow of thought."]]},"stats":{"questions":35,"photos":19,"chapters":3}}</script>
+<script>
+(function () {
+  "use strict";
+  var BOOK = JSON.parse(document.getElementById("book-data").textContent);
+  var CH = BOOK.chapters;
+  var main = document.getElementById("main");
+
+  /* ---------- storage (one browser only) ---------- */
+  var KEY = "visual-titus.responses.v1";
+  var OLD_KEYS = [];
+  var PREF = "visual-titus.prefs.v1";
+  var IN_FRAME = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+  var STANDALONE = window.navigator.standalone === true || (!!window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  var IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (STANDALONE) document.documentElement.classList.add("standalone");
+  var SHARE_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" aria-label="Share"><path d="M8 1.5v8M5 4.5l3-3 3 3M4.5 7H3.5v7h9V7h-1" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var store = null;
+  try { var t = "__vl"; window.localStorage.setItem(t, "1"); window.localStorage.removeItem(t); store = window.localStorage; } catch (e) { store = null; }
+  function readJSON(k) { if (!store) return {}; try { return JSON.parse(store.getItem(k) || "{}") || {}; } catch (e) { return {}; } }
+  function writeJSON(k, v) { if (!store) return false; try { store.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  if (store) OLD_KEYS.forEach(function (k) { try { store.removeItem(k); } catch (e) {} });
+  var responses = readJSON(KEY);
+  var prefs = readJSON(PREF);
+
+  /* ---------- indexes ---------- */
+  var QUESTIONS = [];
+  CH.forEach(function (c) {
+    c.sections = [];
+    c.questions = [];
+    c.blocks.forEach(function (b, i) {
+      b.domId = "c" + c.num + "-b" + i;
+      if (b.type === "h2") c.sections.push({ text: b.text, id: b.domId });
+      if (b.type === "q") { var q = { ch: c.num, id: b.id, field: b.field, text: b.text, domId: b.domId }; c.questions.push(q); QUESTIONS.push(q); }
+    });
+  });
+  var MQ = BOOK.master.items;
+  var MQFIELDS = [];
+  CH.forEach(function (c) {
+    c.mq = MQ.map(function (m) { var f = { ch: c.num, key: m[0], label: m[1], text: m[2], field: "mq" + c.num + "-" + m[0], domId: "c" + c.num + "-mq-" + m[0] }; MQFIELDS.push(f); return f; });
+  });
+  var SUMQ = MQ.map(function (m) { var f = { ch: "summary", key: m[0], label: m[1], text: m[2], field: "mqs-" + m[0], domId: "sum-" + m[0] }; MQFIELDS.push(f); return f; });
+  function answered(field) { return !!(responses[field] && responses[field].trim()); }
+  function mqAnswered() { return MQFIELDS.filter(function (q) { return answered(q.field); }).length; }
+  function answeredIn(c) { return c.questions.filter(function (q) { return answered(q.field); }).length; }
+  function totalAnswered() { return QUESTIONS.filter(function (q) { return answered(q.field); }).length; }
+
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function strip(h) { return String(h).replace(/<sup class="v">(\d+)<\/sup>/g, "$1").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">"); }
+  function img(src, w, h, alt, cls, eager) {
+    return '<img src="' + esc(src) + '" width="' + w + '" height="' + h + '" alt="' + esc(alt || "") + '"' +
+      (cls ? ' class="' + cls + '"' : "") + (eager ? "" : ' loading="lazy" decoding="async"') + ">";
+  }
+
+  /* ---------- chrome ---------- */
+  var chapgrid = document.getElementById("chapgrid");
+  var chapmenu = document.getElementById("chapmenu");
+  ["nav-deeper", "nav-summary"].forEach(function (id) { document.getElementById(id).addEventListener("click", function () { chapmenu.open = false; }); });
+  function renderChapGrid(current) {
+    chapgrid.innerHTML = CH.map(function (c) {
+      var a = answeredIn(c);
+      return '<a href="#tit-' + c.num + '"' + (current === c.num ? ' aria-current="page"' : "") + (a ? ' class="done"' : "") +
+        ' title="Titus ' + c.num + (a ? " · " + a + " answered" : "") + '">' + c.num + "</a>";
+    }).join("");
+  }
+  function updateCount() { document.getElementById("resp-count").textContent = totalAnswered() + mqAnswered(); }
+  document.addEventListener("click", function (e) {
+    if (chapmenu.open && !chapmenu.contains(e.target)) chapmenu.open = false;
+  });
+  chapgrid.addEventListener("click", function () { chapmenu.open = false; });
+
+  /* ---------- search ---------- */
+  var SEARCH = [];
+  CH.forEach(function (c) {
+    var section = "";
+    c.blocks.forEach(function (b) {
+      if (b.type === "h2") { section = b.text; SEARCH.push({ ch: c.num, domId: b.domId, kind: "Heading", text: strip(b.text), section: section }); }
+      else if (b.type === "p") SEARCH.push({ ch: c.num, domId: b.domId, kind: "Text", text: strip(b.html), section: section });
+      else if (b.type === "poem") SEARCH.push({ ch: c.num, domId: b.domId, kind: "Text", text: strip(b.lines.join(" ")), section: section });
+      else if (b.type === "q") SEARCH.push({ ch: c.num, domId: b.domId, kind: "Question " + b.id, text: strip(b.text), section: section });
+    });
+  });
+  SEARCH.forEach(function (s) { s.lower = s.text.toLowerCase(); });
+  var searchBtn = document.getElementById("search-btn");
+  var searchbar = document.getElementById("searchbar");
+  var searchInput = document.getElementById("search-input");
+  var resultsEl = document.getElementById("results");
+  var noteEl = document.getElementById("results-note");
+  searchBtn.addEventListener("click", function () {
+    var open = searchbar.hidden;
+    searchbar.hidden = !open;
+    searchBtn.setAttribute("aria-expanded", String(open));
+    if (open) searchInput.focus();
+  });
+  function snippet(text, q) {
+    var i = text.toLowerCase().indexOf(q);
+    var start = Math.max(0, i - 70), end = Math.min(text.length, i + q.length + 110);
+    var s = (start > 0 ? "…" : "") + esc(text.slice(start, i)) + "<b>" + esc(text.slice(i, i + q.length)) + "</b>" + esc(text.slice(i + q.length, end)) + (end < text.length ? "…" : "");
+    return s;
+  }
+  var searchTimer;
+  searchInput.addEventListener("input", function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(runSearch, 120);
+  });
+  searchInput.addEventListener("keydown", function (e) { if (e.key === "Escape") { searchbar.hidden = true; searchBtn.setAttribute("aria-expanded", "false"); searchBtn.focus(); } });
+  function runSearch() {
+    var q = searchInput.value.trim().toLowerCase();
+    if (q.length < 2) { resultsEl.innerHTML = ""; noteEl.textContent = q ? "Type at least two letters." : ""; return; }
+    var hits = SEARCH.filter(function (s) { return s.lower.indexOf(q) !== -1; });
+    var shown = hits.slice(0, 60);
+    resultsEl.innerHTML = shown.map(function (h, i) {
+      return '<li><button type="button" data-i="' + i + '"><span class="ref">Titus ' + h.ch + " · " + esc(h.kind) + (h.section && h.kind !== "Heading" ? " · " + esc(h.section) : "") + "</span>" + snippet(h.text, q) + "</button></li>";
+    }).join("");
+    noteEl.textContent = hits.length ? (hits.length > shown.length ? "Showing the first " + shown.length + " of " + hits.length + " matches." : hits.length + (hits.length === 1 ? " match." : " matches.")) : "No matches in Titus or the questions.";
+    resultsEl.onclick = function (e) {
+      var b = e.target.closest("button[data-i]"); if (!b) return;
+      var h = shown[+b.getAttribute("data-i")];
+      searchbar.hidden = true; searchBtn.setAttribute("aria-expanded", "false");
+      goTo(h.ch, h.domId);
+    };
+  }
+
+  /* ---------- navigation ---------- */
+  var pendingTarget = null;
+  function goTo(ch, domId) {
+    pendingTarget = domId;
+    var want = ch === "summary" ? "#summary" : "#tit-" + ch;
+    if (location.hash === want) { scrollToTarget(); } else { location.hash = want; }
+  }
+  function scrollToTarget() {
+    if (!pendingTarget) return;
+    var el = document.getElementById(pendingTarget);
+    pendingTarget = null;
+    if (!el) return;
+    el.scrollIntoView({ block: "start" });
+    var ta = el.querySelector && el.querySelector("textarea");
+    if (ta) ta.focus({ preventScroll: true });
+    try {
+      var soft = getComputedStyle(document.documentElement).getPropertyValue("--teal-soft").trim();
+      if (el.animate && soft && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) el.animate([{ backgroundColor: soft }, { backgroundColor: "transparent" }], { duration: 1600 });
+    } catch (e) {}
+  }
+
+  function setNav(view) {
+    document.getElementById("nav-discussion").toggleAttribute("aria-current", false);
+    document.getElementById("nav-responses").toggleAttribute("aria-current", false);
+    if (view === "discussion") document.getElementById("nav-discussion").setAttribute("aria-current", "page");
+    if (view === "responses") document.getElementById("nav-responses").setAttribute("aria-current", "page");
+    ["deeper", "summary"].forEach(function (v) { var el = document.getElementById("nav-" + v); if (view === v) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current"); });
+  }
+
+  var visits = 0, currentChapter = 0, resume = false;
+  var backBtn = document.getElementById("back-btn");
+  backBtn.addEventListener("click", function () {
+    if (visits > 1) { visits -= 2; history.back(); } else { location.hash = "#home"; }
+  });
+  function route() {
+    var h = location.hash.replace(/^#/, "");
+    var m = /^tit-(\d+)$/.exec(h);
+    visits++;
+    chapmenu.open = false;
+    hideBar();
+    currentChapter = 0;
+    backBtn.hidden = !(h && h !== "home");
+    if (m && +m[1] >= 1 && +m[1] <= CH.length) { currentChapter = +m[1]; renderChapter(+m[1]); setNav("chapter"); }
+    else if (h === "credits") { renderCredits(); setNav("credits"); renderChapGrid(0); document.title = "Photo credits · Visual Titus"; }
+    else if (h === "install") { renderInstall(); setNav("install"); renderChapGrid(0); document.title = "Install · Visual Titus"; }
+    else if (h === "responses") { renderResponses(); setNav("responses"); renderChapGrid(0); document.title = "My responses · Visual Titus"; }
+    else if (h === "summary") { renderSummary(); setNav("summary"); renderChapGrid(0); document.title = "Summary · Visual Titus"; }
+    else if (h === "deeper" || h === "deeper-resources") { if (h === "deeper-resources") pendingTarget = "dg-resources"; renderDeeper(); setNav("deeper"); renderChapGrid(0); document.title = "Going Deeper · Visual Titus"; }
+    else if (h === "discussion") { renderDiscussion(); setNav("discussion"); renderChapGrid(0); document.title = "Group discussion guide · Visual Titus"; }
+    else { renderHome(); setNav("home"); renderChapGrid(0); document.title = "Visual Titus"; }
+    updateCount();
+    if (pendingTarget) { requestAnimationFrame(scrollToTarget); }
+    else if (resume && currentChapter && prefs.pos && prefs.pos.ch === currentChapter) { window.scrollTo(0, prefs.pos.y); }
+    else { window.scrollTo(0, 0); }
+    resume = false;
+  }
+  // remember the reading position so "Continue" returns to the same place
+  var posTimer;
+  window.addEventListener("scroll", function () {
+    if (!currentChapter) return;
+    clearTimeout(posTimer);
+    posTimer = setTimeout(function () {
+      if (!currentChapter) return;
+      prefs.pos = { ch: currentChapter, y: Math.round(window.scrollY) };
+      writeJSON(PREF, prefs);
+    }, 400);
+  }, { passive: true });
+  window.addEventListener("hashchange", route);
+
+  /* ---------- home ---------- */
+  function renderHome() {
+    var s = BOOK.stats;
+    var last = prefs.lastChapter;
+    var done = totalAnswered();
+    var cards = CH.map(function (c) {
+      var a = answeredIn(c);
+      var secs = c.sections.slice(0, 3).map(function (x) { return "<li>" + x.text + "</li>"; }).join("");
+      var more = c.sections.length > 3 ? '<li>+ ' + (c.sections.length - 3) + " more</li>" : "";
+      return '<a class="card" href="#tit-' + c.num + '">' +
+        '<div class="card-img">' + img(c.hero.src, c.hero.w, c.hero.h, "") + '<div class="card-num">TITUS <b>' + c.num + "</b></div></div>" +
+        '<div class="card-body"><ul>' + secs + more + "</ul>" +
+        '<div class="card-meta"><span class="pill' + (a ? " on" : "") + '">' + (a ? a + " of " : "") + c.questions.length + " questions" + (a ? " answered" : "") + "</span></div></div></a>";
+    }).join("");
+    var showInstall = IS_IOS && !STANDALONE && !IN_FRAME && !prefs.hideInstall;
+    main.innerHTML =
+      '<div class="wrap">' +
+      (showInstall ? '<div class="install-card" id="install-card"><div><strong>Put Visual Titus on your Home Screen</strong><p>In Safari, tap Share ' + SHARE_ICON + ', then <b>Add to Home Screen</b>. It opens like an app and works without an internet connection. <a href="#install">More help</a></p></div><button type="button" id="install-dismiss">Not now</button></div>' : "") +
+      '<section class="cover">' +
+        img(BOOK.cover.src, BOOK.cover.w, BOOK.cover.h, BOOK.coverAlt, "cover-img", true) +
+        "<div>" +
+          '<p class="eyebrow">A visual journey through Titus</p>' +
+          "<h1>Visual Titus</h1>" +
+          '<p class="lede">Titus in the World English Bible, paired with photographs and questions that link life and Scripture.</p>' +
+          '<ul class="stats"><li><strong>' + s.chapters + "</strong>chapters</li><li><strong>" + s.photos + "</strong>photographs</li><li><strong>" + s.questions + "</strong>reflection questions</li></ul>" +
+          '<div class="actions">' +
+            (last && (last > 1 || (prefs.pos && prefs.pos.y > 400)) ? '<a class="btn" id="continue-btn" href="#tit-' + last + '">Continue with Titus ' + last + "</a>" + (last > 1 ? '<a class="btn ghost" href="#tit-1">Start at Titus 1</a>' : "") : '<a class="btn" href="#tit-1">Begin reading Titus 1</a>') +
+            '<a class="btn ghost" href="#discussion">Group discussion guide</a>' +
+          "</div>" +
+          '<p class="progress-line">' + (done ? "You have answered " + done + " of " + s.questions + " questions. Your responses stay on this device." : "Write your responses under each question as you read. They stay on this device.") + "</p>" +
+        "</div>" +
+      "</section>" +
+      '<section class="welcome" aria-labelledby="welcome-h">' +
+        '<div><h2 id="welcome-h">Welcome to Visual Titus</h2>' + BOOK.welcome.map(function (p, i) { return "<p>" + p.replace("Going Deeper", '<a href="#deeper">Going Deeper</a>').replace("The Summary", 'The <a href="#summary">Summary</a>') + "</p>" + (i === BOOK.master.after ? mqWelcome() : ""); }).join("") + "</div>" +
+        '<div class="strips">' + BOOK.strips.map(function (x) { return img(x.src, x.w, x.h, ""); }).join("") + "</div>" +
+      "</section>" +
+      '<section class="chapters" aria-labelledby="chapters-h">' +
+        '<div class="section-head"><h2 id="chapters-h">The chapters</h2><p>Each chapter opens with a photograph, then sets the text beside images and questions.</p></div>' +
+        '<div class="cards">' + cards + summaryCard() + deeperCard() + "</div>" +
+      "</section>" +
+      '<section class="feature">' +
+        '<a class="tile" href="#discussion"><h3>Ideas for group discussions</h3><p>Ten kinds of image-based questions to help you lead a group or craft your own.</p></a>' +
+        '<a class="tile" href="#responses"><h3>My responses</h3><p>Everything you have written, gathered by chapter. Copy it all in one step.</p></a>' +
+      "</section>" +
+      '<section class="about" aria-labelledby="about-h">' +
+        "<div>" +
+          '<h2 id="about-h">About Visual Titus</h2><h3>Scripture, photographs and credits</h3>' +
+          "<p>Visual Titus follows the pattern of each book within the Visual Bible Project: the full text of a book of the Bible set beside photographs and questions that link life and Scripture.</p>" +
+          '<p>Scripture is from the World English Bible (WEB), a public-domain modern English translation. Section headings and reflection questions were written for Visual Titus.</p>' +
+          '<p>Photographs are from <a href="https://pixabay.com">Pixabay</a>, used under the Pixabay Content License. <a href="#credits">See the photo credits</a>.</p>' +
+          '<p>Prepared by Ralph C. Ennis, <a href="https://www.ralphennis.com">www.ralphennis.com</a>, using artificial intelligence.</p>' +
+          '<div class="ai-note"><h3>AI Disclaimer</h3>' +
+          "<p>Artificial intelligence can increase efficiency and provide useful expertise, but it is not fully reliable. Do not trust it uncritically. Like a frog in slowly heating water, users can gradually accept AI outputs without noticing growing errors, dependence, deception or manipulation.</p>" +
+          "<p>When using AI with Biblical resources, be especially careful. AI can misinterpret Scripture or introduce subtle inaccuracies. Always check its results against the Bible itself and maintain your own discernment. AI is only a tool; responsibility for discerning truth remains with the user.</p>" +
+          '<p class="verse-quote">“But solid food is for those who are full grown, who by reason of use have their senses exercised to discern good and evil.” — Hebrews 5:14 (WEB)</p></div>' +
+        "</div>" +
+        '<div class="about-imgs">' + BOOK.strips.map(function (x) { return img(x.src, x.w, x.h, ""); }).join("") + "</div>" +
+      "</section>" +
+      "</div>";
+  }
+
+  /* ---------- master questions ---------- */
+  function mqBlock(f, kind) {
+    var tid = "r-" + f.field;
+    return '<section class="q mq-q" id="' + f.domId + '" aria-labelledby="' + tid + '-label">' +
+      '<p class="q-num" id="' + tid + '-label">' + kind + " · " + f.label + "</p>" +
+      '<p class="q-text"><b>' + f.label + ":</b> " + f.text + "</p>" +
+      '<label class="sr-only" for="' + tid + '">Your response to the ' + f.label.toLowerCase() + " Master Question</label>" +
+      '<textarea id="' + tid + '" data-field="' + f.field + '" placeholder="Write your response…" rows="4">' + esc(responses[f.field] || "") + "</textarea>" +
+      '<p class="q-status" aria-live="polite"></p></section>';
+  }
+  function mqWelcome() {
+    var mw = BOOK.master;
+    return '<div class="mq-box" id="master-questions"><h3>Master Questions</h3><p>' + mw.welcome.replace(/^Master Questions\. /, "").replace("the Summary", 'the <a href="#summary">Summary</a>') + "</p>" +
+      '<ul class="mq-list">' + MQ.map(function (m) { return "<li><b>" + m[1] + ":</b> " + m[2] + "</li>"; }).join("") + "</ul></div>";
+  }
+  function bindSave(onSaved) {
+    main.querySelectorAll(".q textarea").forEach(function (ta) {
+      autosize(ta);
+      var timer;
+      ta.addEventListener("input", function () {
+        autosize(ta);
+        var status = ta.parentNode.querySelector(".q-status");
+        status.textContent = "Saving…";
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          var v = ta.value;
+          if (v.trim()) responses[ta.getAttribute("data-field")] = v; else delete responses[ta.getAttribute("data-field")];
+          var ok = writeJSON(KEY, responses);
+          status.textContent = ok ? "Saved in this browser" : "Not saved: this browser blocks storage. Copy your text before leaving.";
+          if (onSaved) onSaved();
+          updateCount();
+        }, 450);
+      });
+    });
+  }
+
+  /* ---------- chapter ---------- */
+  var observer = null;
+  function renderChapter(n) {
+    var c = CH[n - 1];
+    prefs.lastChapter = n; writeJSON(PREF, prefs);
+    document.title = "Titus " + n + " · Visual Titus";
+    renderChapGrid(n);
+    var html = [];
+    c.blocks.forEach(function (b) {
+      if (b.type === "h2") html.push('<h2 id="' + b.domId + '">' + b.text + "</h2>");
+      else if (b.type === "p") html.push('<p id="' + b.domId + '">' + b.html + "</p>");
+      else if (b.type === "poem") html.push('<div class="poem" id="' + b.domId + '">' + b.lines.map(function (l) { return '<span class="l">' + l + "</span>"; }).join("") + "</div>");
+      else if (b.type === "img") html.push('<figure class="photo' + (b.h > b.w * 1.15 ? " portrait" : "") + '" id="' + b.domId + '">' + img(b.src, b.w, b.h, b.alt || "") + "</figure>");
+      else if (b.type === "q") {
+        var tid = "r-" + b.field;
+        html.push('<section class="q" id="' + b.domId + '" aria-labelledby="' + tid + '-label">' +
+          '<p class="q-num" id="' + tid + '-label">Reflect ' + esc(b.id) + "</p>" +
+          '<p class="q-text">' + b.text + "</p>" +
+          '<label class="sr-only" for="' + tid + '">Your response to question ' + esc(b.id) + "</label>" +
+          '<textarea id="' + tid + '" data-field="' + b.field + '" placeholder="Write your response…" rows="3">' + esc(responses[b.field] || "") + "</textarea>" +
+          '<p class="q-status" aria-live="polite"></p></section>');
+      }
+    });
+    html.push('<h2 class="mq" id="c' + n + '-mq">Master Questions</h2><p class="mq-lead">' + BOOK.master.chapter.replace("{n}", n) + "</p>" +
+      c.mq.map(function (f) { return mqBlock(f, "Master Question"); }).join(""));
+    var secList = c.sections.map(function (s) { return '<li><button type="button" data-target="' + s.id + '">' + s.text + "</button></li>"; }).join("") +
+      '<li><button type="button" data-target="c' + n + '-mq">Master Questions</button></li>';
+    var a = answeredIn(c);
+    var prev = n > 1 ? CH[n - 2] : null, next = n < CH.length ? CH[n] : null;
+    var pager = '<nav class="pager" aria-label="Chapters">' +
+      (prev ? '<a class="prev" href="#tit-' + prev.num + '"><small>← Previous</small><strong>Titus ' + prev.num + "</strong></a>" : "") +
+      (next ? '<a class="next" href="#tit-' + next.num + '"><small>Next →</small><strong>Titus ' + next.num + "</strong></a>" : '<a class="next" href="#summary"><small>You have finished Titus · Next →</small><strong>Summary</strong></a>') +
+      "</nav>";
+    main.innerHTML =
+      '<div class="wrap">' +
+      '<figure class="hero">' + img(c.hero.src, c.hero.w, c.hero.h, c.hero.alt || ("Opening photograph for Titus " + n), "", true) +
+        '<figcaption class="band"><span class="band-title"><span class="lk">TITUS</span><span class="num">' + n + "</span></span>" +
+        '<span class="meta">' + c.sections.length + (c.sections.length === 1 ? " section" : " sections") + "<br>" + c.questions.length + " reflection questions</span></figcaption></figure>" +
+      '<div class="chapter-grid">' +
+        '<aside class="guide" aria-label="In this chapter">' +
+          "<h2>In Titus " + n + "</h2><ol id=\"guide-list\">" + secList + "</ol>" +
+          '<p class="tally" id="tally">' + a + " of " + c.questions.length + " questions answered</p>" +
+          (store ? "" : '<p class="tally">This browser is not saving responses. Copy them from My responses before you leave.</p>') +
+          "<h2>Highlights</h2><div class=\"hl-tools\"></div>" +
+          studyLinks(n, false) +
+        "</aside>" +
+        '<article class="reader" aria-label="Titus ' + n + '">' +
+          '<details class="guide-mobile"><summary>In Titus ' + n + " · " + c.sections.length + (c.sections.length === 1 ? " section" : " sections") + "</summary><ol>" + secList + '</ol><div class="hl-tools"></div>' + studyLinks(n, true) + '</details>' +
+          '<aside class="prayer" aria-label="Prayer before reading Titus ' + n + '"><p class="prayer-label">A prayer before reading</p><p class="prayer-text">' + c.prayer + "</p></aside>" +
+          html.join("") +
+          pager +
+        "</article>" +
+      "</div></div>";
+
+    main.querySelectorAll("button[data-target]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var el = document.getElementById(b.getAttribute("data-target"));
+        if (el) el.scrollIntoView({ block: "start" });
+        var d = main.querySelector(".guide-mobile"); if (d) d.open = false;
+      });
+    });
+    main.querySelectorAll(".q textarea").forEach(function (ta) {
+      autosize(ta);
+      var timer;
+      ta.addEventListener("input", function () {
+        autosize(ta);
+        var status = ta.parentNode.querySelector(".q-status");
+        status.textContent = "Saving…";
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          var v = ta.value;
+          if (v.trim()) responses[ta.getAttribute("data-field")] = v; else delete responses[ta.getAttribute("data-field")];
+          var ok = writeJSON(KEY, responses);
+          status.textContent = ok ? "Saved in this browser" : "Not saved: this browser blocks storage. Copy your text before leaving.";
+          document.getElementById("tally").textContent = answeredIn(c) + " of " + c.questions.length + " questions answered";
+          updateCount(); renderChapGrid(n);
+        }, 450);
+      });
+    });
+    // highlight current section in guide
+    if (observer) observer.disconnect();
+    if ("IntersectionObserver" in window) {
+      var buttons = main.querySelectorAll(".guide button[data-target]");
+      observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            buttons.forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-target") === en.target.id); });
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px" });
+      main.querySelectorAll(".reader h2").forEach(function (h) { observer.observe(h); });
+    }
+    applyHL();
+    maybeHlTip();
+  }
+  // links below Highlights: Blue Letter Bible (ESV) at verse 1 of this chapter, and Going Deeper's free resources
+  function studyLinks(n, mobile) {
+    var h = mobile ? "h3" : "h2";
+    return '<div class="study-links"><' + h + '>Study further</' + h + '><ul>' +
+      '<li><a href="https://www.blueletterbible.org/esv/tit/' + n + '/1/" target="_blank" rel="noopener">Titus ' + n + ':1 in the ESV<small>Blue Letter Bible ↗</small></a></li>' +
+      '<li><a href="#deeper-resources">Free resources online<small>Going Deeper</small></a></li>' +
+      "</ul></div>";
+  }
+  function autosize(ta) {
+    ta.style.height = "auto";
+    ta.style.height = Math.max(96, ta.scrollHeight + 2) + "px";
+  }
+
+  /* ---------- responses ---------- */
+  function responsesText() {
+    var lines = ["Visual Titus · My responses", ""];
+    CH.forEach(function (c) {
+      var qs = c.questions.filter(function (q) { return answered(q.field); });
+      var ms = c.mq.filter(function (f) { return answered(f.field); });
+      if (!qs.length && !ms.length) return;
+      lines.push("TITUS " + c.num);
+      qs.forEach(function (q) {
+        lines.push(q.id + "  " + strip(q.text));
+        lines.push(responses[q.field].trim());
+        lines.push("");
+      });
+      ms.forEach(function (f) {
+        lines.push("Master Question · " + f.label + "  " + strip(f.text));
+        lines.push(responses[f.field].trim());
+        lines.push("");
+      });
+    });
+    var ss = SUMQ.filter(function (f) { return answered(f.field); });
+    if (ss.length) {
+      lines.push("SUMMARY");
+      ss.forEach(function (f) {
+        lines.push("Master Question · " + f.label + "  " + strip(f.text));
+        lines.push(responses[f.field].trim());
+        lines.push("");
+      });
+    }
+    return lines.join("\n");
+  }
+  function renderResponses() {
+    var done = totalAnswered();
+    var mqHTML = function (f) {
+      return '<div class="answer"><p class="q-num">' + (f.ch === "summary" ? "Summary" : "Master Question") + " · " + f.label + '</p><p class="q-text">' + f.text + '</p><p class="text">' + esc(responses[f.field].trim()) + '</p>' +
+        '<button type="button" class="link" data-ch="' + f.ch + '" data-target="' + f.domId + '">Edit in ' + (f.ch === "summary" ? "the Summary" : "Titus " + f.ch) + "</button></div>";
+    };
+    var groups = CH.map(function (c) {
+      var qs = c.questions.filter(function (q) { return answered(q.field); });
+      var ms = c.mq.filter(function (f) { return answered(f.field); });
+      if (!qs.length && !ms.length) return "";
+      return '<section class="group"><h2>Titus ' + c.num + ' <a href="#tit-' + c.num + '">Open chapter</a></h2>' +
+        qs.map(function (q) {
+          return '<div class="answer"><p class="q-num">Reflect ' + esc(q.id) + '</p><p class="q-text">' + q.text + '</p><p class="text">' + esc(responses[q.field].trim()) + '</p>' +
+            '<button type="button" class="link" data-ch="' + q.ch + '" data-target="' + q.domId + '">Edit in Titus ' + q.ch + "</button></div>";
+        }).join("") + ms.map(mqHTML).join("") + "</section>";
+    }).join("");
+    var ss = SUMQ.filter(function (f) { return answered(f.field); });
+    if (ss.length) groups += '<section class="group"><h2>Summary <a href="#summary">Open Summary</a></h2>' + ss.map(mqHTML).join("") + "</section>";
+    var mdone = mqAnswered();
+    main.innerHTML =
+      '<div class="page">' +
+      '<p class="eyebrow">Visual Titus</p><h1>My responses</h1>' +
+      '<p class="lede">' + (done ? "You have answered " + done + " of " + BOOK.stats.questions + " questions. " : "") + (mdone ? "You have written " + mdone + " Master Question response" + (mdone === 1 ? "" : "s") + ". " : "") + "Responses and highlights are kept on this device only. Copy or share your responses to keep a record or move them elsewhere.</p>" +
+      '<div class="toolbar"><button class="btn" type="button" id="copy-all"' + (done || mdone ? "" : " disabled") + '>Copy all responses</button>' +
+      (canShare() ? '<button class="btn ghost" type="button" id="share-all"' + (done || mdone ? "" : " disabled") + ">Share…</button>" : "") +
+      '<span class="note" id="copy-note" aria-live="polite"></span></div>' +
+      '<div class="copybox" id="copybox" hidden><label for="copytext" class="results-note">Select all of this text and copy it:</label><textarea id="copytext" readonly></textarea></div>' +
+      (groups || '<p class="empty">No responses yet. Open a chapter, read, and write under any question that speaks to you.</p>') +
+      hlReviewHTML() +
+      "</div>";
+    main.querySelectorAll("button[data-target]").forEach(function (b) {
+      b.addEventListener("click", function () { var ch = b.getAttribute("data-ch"); goTo(ch === "summary" ? ch : +ch, b.getAttribute("data-target")); });
+    });
+    var shareBtn = document.getElementById("share-all");
+    if (shareBtn) shareBtn.addEventListener("click", function () {
+      try {
+        navigator.share({ title: "Visual Titus · My responses", text: responsesText() }).catch(function () {});
+      } catch (e) {}
+    });
+    var copyBtn = document.getElementById("copy-all");
+    copyBtn.addEventListener("click", function () {
+      var text = responsesText();
+      var note = document.getElementById("copy-note");
+      function fallback() {
+        var box = document.getElementById("copybox"); box.hidden = false;
+        var ta = document.getElementById("copytext"); ta.value = text; ta.focus(); ta.select();
+        note.textContent = "Your browser blocked copying, so the text is shown below.";
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { note.textContent = "Copied " + (totalAnswered() + mqAnswered()) + " responses."; }, fallback);
+        } else fallback();
+      } catch (e) { fallback(); }
+    });
+  }
+
+  /* ---------- discussion ---------- */
+  function renderDiscussion() {
+    var d = BOOK.discussion;
+    main.innerHTML =
+      '<div class="page">' +
+      '<p class="eyebrow">Ideas for group discussions</p><h1>Asking image-based questions</h1>' +
+      '<p class="lede">' + esc(d.intro) + "</p>" +
+      '<ol class="types">' + d.types.map(function (t) {
+        return "<li><h2>" + esc(t[0]) + (t[1] ? " <span>(" + esc(t[1]) + ")</span>" : "") + "</h2><ol>" +
+          t[2].map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></li>";
+      }).join("") + "</ol>" +
+      '<nav class="pager" aria-label="Continue"><a href="#tit-1"><small>Read</small><strong>Titus 1</strong></a><a class="next" href="#responses"><small>Review</small><strong>My responses</strong></a></nav>' +
+      "</div>";
+  }
+
+  function canShare() { return !IN_FRAME && !!navigator.share; }
+
+  /* ---------- summary ---------- */
+  function summaryCard() {
+    var sm = BOOK.summary, a = SUMQ.filter(function (f) { return answered(f.field); }).length;
+    return '<a class="card summary-card" href="#summary">' +
+      '<div class="card-img">' + (sm.img ? img(sm.img.src, sm.img.w, sm.img.h, "") : '<div class="card-art" aria-hidden="true"><span class="big">Head · Heart · Action</span><span>The whole book in review</span></div>') + '<div class="card-num">SUMMARY</div></div>' +
+      '<div class="card-body"><ul><li>The Master Questions for all of Titus</li><li>Head: the first readers</li><li>Heart: who God is</li><li>Action: what to carry forward</li></ul>' +
+      '<div class="card-meta"><span class="pill' + (a ? " on" : "") + '">' + (a ? a + " of 3 answered" : "After Titus 3") + "</span></div></div></a>";
+  }
+  function renderSummary() {
+    var sm = BOOK.summary;
+    var label = {}; MQ.forEach(function (m) { label[m[0]] = m; });
+    var name = { head: "Head", heart: "Heart", action: "Action" };
+    var toc = sm.parts.map(function (p) { return '<button type="button" data-target="sm-' + p[0] + '">' + name[p[0]] + "</button>"; }).join("") +
+      '<button type="button" data-target="sm-respond">Your responses</button>';
+    var parts = sm.parts.map(function (p) {
+      var m = label[p[0]];
+      return '<section class="sm-part" id="sm-' + p[0] + '"><h2>' + name[p[0]] + "</h2>" +
+        '<p class="sm-q"><b>' + m[1] + ":</b> " + m[2] + "</p>" +
+        "<p>" + p[1] + '</p><ul class="dg-list">' + p[2].map(function (it) { return "<li><strong>" + it[0] + "</strong>" + it[1] + "</li>"; }).join("") + "</ul>" +
+        (p[3] ? '<p class="sm-close">' + p[3] + "</p>" : "") + "</section>";
+    }).join("");
+    main.innerHTML =
+      '<div class="page summary">' +
+      (sm.img ? '<figure class="deeper-hero">' + img(sm.img.src, sm.img.w, sm.img.h, sm.img.alt, "", true) + "</figure>" : '<div class="text-hero" aria-hidden="true"><span>Head</span><span>Heart</span><span>Action</span></div>') +
+      '<p class="eyebrow">After Titus 3</p><h1>Summary</h1>' +
+      '<p class="lede">' + sm.intro + "</p>" +
+      '<nav class="deeper-toc" aria-label="Summary sections">' + toc + "</nav>" +
+      parts +
+      '<section class="sm-respond" id="sm-respond"><h2>Your responses</h2><p>' + sm.respond + "</p>" +
+        SUMQ.map(function (f) { return mqBlock(f, "Summary"); }).join("") + "</section>" +
+      '<nav class="pager" aria-label="Continue"><a href="#tit-3"><small>← Back to</small><strong>Titus 3</strong></a><a class="next" href="#deeper"><small>Next →</small><strong>Going Deeper</strong></a></nav>' +
+      "</div>";
+    main.querySelector(".deeper-toc").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-target]");
+      if (!b) return;
+      var el = document.getElementById(b.getAttribute("data-target"));
+      if (el) el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    });
+    bindSave(null);
+  }
+
+  /* ---------- going deeper ---------- */
+  var DG_COLORS = ["#0F6B6F", "#7A5C99", "#C8963E", "#5B8E7D", "#B5553C", "#3E7CB1", "#2F4858", "#8A9A5B", "#9C4F6E", "#6B6F2F"];
+  function deeperCard() {
+    var dp = BOOK.deeper;
+    return '<a class="card deeper-card" href="#deeper">' +
+      '<div class="card-img">' + (dp.img ? img(dp.img.src, dp.img.w, dp.img.h, "") : '<div class="card-art" aria-hidden="true"><span class="big">Study guide</span><span>Overview · History · Chart · Themes · Resources</span></div>') + '<div class="card-num">GOING DEEPER</div></div>' +
+      '<div class="card-body"><ul><li>A short study guide to Titus</li>' +
+      dp.sections.map(function (s) { return "<li>" + s[1] + "</li>"; }).join("") + "</ul>" +
+      '<div class="card-meta"><span class="pill">After Titus 3</span></div></div></a>';
+  }
+  function renderDeeper() {
+    var dp = BOOK.deeper;
+    var toc = dp.sections.map(function (s) { return '<button type="button" data-target="dg-' + s[0] + '">' + s[1] + "</button>"; }).join("");
+    var title = {}; dp.sections.forEach(function (s) { title[s[0]] = s[1]; });
+    var facts = dp.overview.map(function (f) { return "<div><dt>" + f[0] + "</dt><dd>" + f[1] + "</dd></div>"; }).join("");
+    var hist = dp.history.map(function (f) { return "<li><strong>" + f[0] + "</strong>" + f[1] + "</li>"; }).join("");
+    var bar = dp.chart.map(function (r, i) {
+      return '<a href="#tit-' + r[2] + '" style="flex:' + r[3] + ";background:" + DG_COLORS[i] + '" title="' + r[0] + ", " + r[1] + '" aria-label="' + r[0] + ", " + r[1] + '"></a>';
+    }).join("");
+    var rows = dp.chart.map(function (r, i) {
+      return '<tr><td class="sec"><span class="dg-sw" style="background:' + DG_COLORS[i] + '"></span>' + r[0] + "</td>" +
+        '<td class="chs" data-l="' + dp.refWord + '"><a href="#tit-' + r[2] + '">' + r[1] + "</a></td><td>" + r[4] + '<span class="kv">' + r[5] + " " + r[6] + "</span></td></tr>";
+    }).join("");
+    var rhead = "<tr>" + dp.roundsHead.map(function (h, i) { return "<th" + (dp.roundsEmph.indexOf(i) >= 0 ? ' class="job"' : "") + ">" + h + "</th>"; }).join("") + "</tr>";
+    var rrows = dp.rounds.map(function (r) {
+      return "<tr>" + r.map(function (c, i) {
+        if (i === 0) return "<td>" + c + "</td>";
+        var first = parseInt(c, 10);
+        return "<td" + (dp.roundsEmph.indexOf(i) >= 0 ? ' class="job"' : "") + ">" + (first ? '<a href="#tit-' + first + '">' + c + "</a>" : c) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    var themes = dp.themes.map(function (f) { return "<div><h4>" + f[0] + "</h4><p>" + f[1] + "</p></div>"; }).join("");
+    var journey = dp.emotions.map(function (e, i) {
+      return (i ? '<li class="arr" aria-hidden="true">→</li>' : "") + "<li>" + e[0] + "<span>" + e[1] + "</span></li>";
+    }).join("");
+    var res = dp.resources.map(function (r) {
+      var host = r[1].replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
+      return '<li><a href="' + r[1] + '" target="_blank" rel="noopener">' + r[0] + "</a><p>" + r[2] + "</p><small>" + host + "</small></li>";
+    }).join("");
+    main.innerHTML =
+      '<div class="page deeper">' +
+      (dp.img ? '<figure class="deeper-hero">' + img(dp.img.src, dp.img.w, dp.img.h, dp.img.alt, "", true) + "</figure>" : '<div class="text-hero" aria-hidden="true">' + dp.sections.map(function (s) { return "<span>" + s[1] + "</span>"; }).join("") + "</div>") +
+      '<p class="eyebrow">After Titus 3</p><h1>Going Deeper</h1>' +
+      '<p class="lede">' + dp.intro + "</p>" +
+      '<nav class="deeper-toc" aria-label="Going Deeper sections">' + toc + "</nav>" +
+      '<section class="dg" id="dg-overview"><h2>' + title.overview + "</h2><p>" + dp.overviewLead + '</p><dl class="dg-facts">' + facts + "</dl></section>" +
+      '<section class="dg" id="dg-history"><h2>' + title.history + '</h2><ul class="dg-list">' + hist + "</ul></section>" +
+      '<section class="dg" id="dg-chart"><h2>' + title.chart + "</h2>" +
+        "<p>" + dp.chartLead + "</p>" +
+        '<div class="dg-bar" role="group" aria-label="' + dp.chartLabel + '">' + bar + "</div>" +
+        '<div class="dg-scale" aria-hidden="true">' + dp.ticks.map(function (k, i) { return '<span style="left:' + k[1] + '%">' + k[0] + "</span>"; }).join("") + "</div>" +
+        '<table class="dg-table"><thead><tr><th>Section</th><th>' + dp.refHead + '</th><th>What happens · key verse</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+        "<h3>" + dp.roundsTitle + "</h3>" +
+        '<table class="dg-rounds"><thead>' + rhead + "</thead><tbody>" + rrows + "</tbody></table>" +
+        '<p class="dg-note">' + dp.roundsNote + "</p></section>" +
+      '<section class="dg" id="dg-themes"><h2>' + title.themes + '</h2><h3>Themes</h3><div class="dg-themes">' + themes + "</div>" +
+        '<h3>' + dp.emotionsTitle + '</h3><p>' + dp.emotionsLead + '</p><ol class="dg-journey">' + journey + "</ol></section>" +
+      '<section class="dg" id="dg-resources"><h2>' + title.resources + "</h2><p>" + dp.resourcesLead + '</p><ul class="dg-res">' + res + "</ul></section>" +
+      '<nav class="pager" aria-label="Continue"><a href="#summary"><small>← Back to</small><strong>Summary</strong></a><a class="next" href="#responses"><small>Review</small><strong>My responses</strong></a></nav>' +
+      "</div>";
+    main.querySelector(".deeper-toc").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-target]");
+      if (!b) return;
+      var el = document.getElementById(b.getAttribute("data-target"));
+      if (el) el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    });
+  }
+
+  /* ---------- photo credits ---------- */
+  function renderCredits() {
+    var rows = BOOK.credits.map(function (c) {
+      return "<li><strong>" + esc(c.where) + "</strong>: " + esc(c.desc) + " · " +
+        '<a href="' + esc(c.page) + '">View on Pixabay</a></li>';
+    }).join("");
+    main.innerHTML =
+      '<div class="page">' +
+      '<p class="eyebrow">Visual Titus</p><h1>Photo credits</h1>' +
+      '<p class="lede">All photographs come from <a href="https://pixabay.com">Pixabay</a> and are used under the Pixabay Content License. Attribution is not required, but we gladly thank the photographers.</p>' +
+      '<ul class="notes credits">' + rows + "</ul>" +
+      '<nav class="pager" aria-label="Continue"><a href="#home"><small>Back to</small><strong>Home</strong></a><a class="next" href="#tit-1"><small>Start reading</small><strong>Titus 1</strong></a></nav>' +
+      "</div>";
+  }
+
+  /* ---------- install ---------- */
+  function renderInstall() {
+    main.innerHTML =
+      '<div class="page">' +
+      '<p class="eyebrow">Visual Titus app</p><h1>Install Visual Titus on your phone</h1>' +
+      '<p class="lede">' + (STANDALONE ? "You are using the installed app. Everything below is for setting it up on another device." : "Visual Titus installs from this web page. It gets its own icon, opens full screen, and works without an internet connection once installed.") + "</p>" +
+      '<h2 class="sub">iPhone or iPad</h2>' +
+      '<ol class="steps"><li>Open this page in <b>Safari</b>.</li><li>Tap the Share button ' + SHARE_ICON + " at the bottom of the screen (at the top on iPad).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Visual Titus now sits on your Home Screen with its own icon.</li></ol>" +
+      '<h2 class="sub">Android phone</h2>' +
+      '<ol class="steps"><li>Open this page in <b>Chrome</b>.</li><li>Tap the menu (three dots) and choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>' +
+      '<h2 class="sub">Good to know</h2>' +
+      '<ul class="notes"><li>Open the app once while connected so it can store all ' + CH.length + ' chapters and ' + BOOK.stats.photos + " photographs. After that it works offline.</li>" +
+      "<li>Your responses and highlights are saved on the device where you make them. The installed app keeps its own, separate from Safari.</li>" +
+      "<li>Removing the app from your Home Screen also deletes its saved responses and highlights. Copy or share your responses from <a href=\"#responses\">My responses</a> first.</li></ul>" +
+      '<nav class="pager" aria-label="Continue"><a href="#home"><small>Back to</small><strong>Home</strong></a><a class="next" href="#tit-1"><small>Start reading</small><strong>Titus 1</strong></a></nav>' +
+      "</div>";
+  }
+
+  /* ---------- highlights ---------- */
+  var HLKEY = "visual-titus.highlights.v1";
+  var HL = (function () { var d = readJSON(HLKEY); return Array.isArray(d.list) ? d.list : []; })();
+  var COLOR_NAME = { green: "light green", blue: "light blue" };
+  function saveHL() { return writeJSON(HLKEY, { list: HL }); }
+  function hlFor(n) { return HL.filter(function (h) { return h.ch === n; }); }
+  function findHL(id) { for (var i = 0; i < HL.length; i++) if (HL[i].id === id) return HL[i]; return null; }
+  function hlBlocks() { return Array.prototype.slice.call(main.querySelectorAll(".reader > p[id], .reader > .poem[id]")); }
+  function prefixLen(block, node, off) {
+    var r = document.createRange();
+    r.setStart(block, 0);
+    try { r.setEnd(node, off); } catch (e) { return 0; }
+    return r.toString().length;
+  }
+  // readable text of block[s, e) without verse numbers
+  function cleanText(block, s, e) {
+    var w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, null), pos = 0, out = "", n, lastLine = null;
+    while ((n = w.nextNode())) {
+      var a = pos, b = pos + n.data.length; pos = b;
+      if (b <= s || a >= e) continue;
+      var line = n.parentNode.closest ? n.parentNode.closest(".l") : null;
+      if (line !== lastLine) { out += " "; lastLine = line; }
+      var piece = n.data.slice(Math.max(s, a) - a, Math.min(e, b) - a);
+      out += (n.parentNode.closest && n.parentNode.closest("sup.v")) ? " " : piece;
+    }
+    return out.replace(/\s+/g, " ").trim();
+  }
+  function part(block, s, e) { return { b: block.id, s: s, e: e, x: block.textContent.slice(s, e) }; }
+  // the current selection, cut into one piece per paragraph or poem
+  function selectionParts() {
+    if (!currentChapter) return null;
+    var sel = window.getSelection();
+    if (!sel || !sel.rangeCount || sel.isCollapsed) return null;
+    var r = sel.getRangeAt(0), parts = [];
+    hlBlocks().forEach(function (b) {
+      if (!r.intersectsNode(b)) return;
+      var t = b.textContent;
+      var s = b.contains(r.startContainer) ? prefixLen(b, r.startContainer, r.startOffset) : 0;
+      var e = b.contains(r.endContainer) ? prefixLen(b, r.endContainer, r.endOffset) : t.length;
+      while (s < e && /\s/.test(t.charAt(s))) s++;
+      while (e > s && /\s/.test(t.charAt(e - 1))) e--;
+      if (e > s) parts.push(part(b, s, e));
+    });
+    return parts.length ? parts : null;
+  }
+  function unwrapHL(root) {
+    root.querySelectorAll("mark.hl").forEach(function (m) {
+      var p = m.parentNode;
+      while (m.firstChild) p.insertBefore(m.firstChild, m);
+      p.removeChild(m);
+      p.normalize();
+    });
+  }
+  function wrapRange(block, s, e, h) {
+    var w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, null), nodes = [], n, pos = 0;
+    while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(function (node) {
+      var a = pos, b = pos + node.data.length; pos = b;
+      if (b <= s || a >= e) return;
+      var from = Math.max(s, a) - a, to = Math.min(e, b) - a, mid = node;
+      if (from > 0) mid = node.splitText(from);
+      if (to - from < mid.data.length) mid.splitText(to - from);
+      var m = document.createElement("mark");
+      m.className = "hl"; m.setAttribute("data-hl", h.id); m.setAttribute("data-c", h.color);
+      mid.parentNode.insertBefore(m, mid); m.appendChild(mid);
+    });
+  }
+  function applyHL() {
+    var reader = main.querySelector(".reader");
+    if (!reader || !currentChapter) return;
+    unwrapHL(reader);
+    hlFor(currentChapter).forEach(function (h) {
+      h.parts.forEach(function (p) {
+        var b = document.getElementById(p.b);
+        if (!b || !reader.contains(b)) return;
+        var t = b.textContent, s = p.s, e = p.e;
+        if (t.slice(s, e) !== p.x) { var i = t.indexOf(p.x); if (i < 0 || !p.x) return; s = i; e = i + p.x.length; }
+        wrapRange(b, s, e, h);
+      });
+    });
+    renderHlTools();
+  }
+  // take the given ranges out of any existing highlights in this chapter
+  function cutOut(parts) {
+    var changed = false;
+    HL.forEach(function (h) {
+      if (h.ch !== currentChapter) return;
+      var out = [], hit = false;
+      h.parts.forEach(function (p) {
+        var q = null;
+        parts.forEach(function (x) { if (x.b === p.b && x.s < p.e && x.e > p.s) q = x; });
+        if (!q) { out.push(p); return; }
+        changed = hit = true;
+        var b = document.getElementById(p.b);
+        if (!b) return;
+        if (p.s < q.s) out.push(part(b, p.s, q.s));
+        if (p.e > q.e) out.push(part(b, q.e, p.e));
+      });
+      h.parts = out.filter(function (p) { return p.x.trim(); });
+      if (hit) h.txt = h.parts.map(function (p) { var b = document.getElementById(p.b); return b ? cleanText(b, p.s, p.e) : ""; }).join(" ");
+    });
+    HL = HL.filter(function (h) { return h.parts.length; });
+    return changed;
+  }
+  function overlapsAny(parts) {
+    return hlFor(currentChapter).some(function (h) {
+      return h.parts.some(function (p) { return parts.some(function (x) { return x.b === p.b && x.s < p.e && x.e > p.s; }); });
+    });
+  }
+  function addHL(parts, color) {
+    cutOut(parts);
+    HL.push({
+      id: "h" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      ch: currentChapter, color: color, parts: parts, t: Date.now(),
+      txt: parts.map(function (p) { return cleanText(document.getElementById(p.b), p.s, p.e); }).join(" ")
+    });
+    saveHL(); applyHL();
+  }
+  function refreshView() {
+    if (currentChapter) applyHL();
+    else if (location.hash === "#responses") renderResponses();
+  }
+  function removeHL(list, message) {
+    if (!list.length) return;
+    var gone = list.slice();
+    HL = HL.filter(function (h) { return gone.indexOf(h) === -1; });
+    saveHL(); refreshView();
+    showToast(message, "Undo", function () { HL = HL.concat(gone); saveHL(); refreshView(); }, 7000);
+  }
+  function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+  function renderHlTools() {
+    var els = main.querySelectorAll(".hl-tools");
+    if (!els.length) return;
+    var here = hlFor(currentChapter).length, all = HL.length;
+    var html =
+      (all ? '<p class="hl-count">' + plural(here, "highlight") + " in Titus " + currentChapter + (all !== here ? " · " + all + " in all" : "") + "</p>" +
+        "<p>" + (here ? '<button type="button" class="linkbtn" data-hl-clear="chapter">Clear this chapter</button>' : "") +
+        '<button type="button" class="linkbtn" data-hl-clear="all">Clear all highlights</button></p>' : "") +
+      "<p>Select words in the text, then choose light green or light blue. Tap a highlight to change its color or remove it.</p>";
+    els.forEach(function (el) { el.innerHTML = (el.closest(".guide-mobile") ? "<h3>Highlights</h3>" : "") + html; });
+  }
+  function hlReviewHTML() {
+    var head = '<section class="hl-review" aria-labelledby="hl-h"><h2 class="sub" id="hl-h">My highlights</h2>';
+    if (!HL.length) return head + '<p class="empty">No highlights yet. In any chapter, select words in the Bible text and choose light green or light blue.</p></section>';
+    function key(h) { var p = h.parts[0]; return (+(/-b(\d+)$/.exec(p.b) || [0, 0])[1]) * 100000 + p.s; }
+    var body = CH.map(function (c) {
+      var hs = hlFor(c.num).sort(function (a, b) { return key(a) - key(b); });
+      if (!hs.length) return "";
+      return '<section class="group"><h2>Titus ' + c.num + ' <a href="#tit-' + c.num + '">Open chapter</a></h2><ul class="hl-list">' +
+        hs.map(function (h) {
+          var t = h.txt || ""; if (t.length > 260) t = t.slice(0, 250).replace(/\s+\S*$/, "") + " …";
+          return '<li><span class="sw ' + h.color + '" role="img" aria-label="' + COLOR_NAME[h.color] + '"></span><p class="hl-text">' + esc(t) + "</p>" +
+            '<p class="hl-acts"><button type="button" class="linkbtn" data-ch="' + c.num + '" data-target="' + h.parts[0].b + '">Show in Titus ' + c.num + "</button>" +
+            '<button type="button" class="linkbtn" data-hl-del="' + h.id + '">Remove</button></p></li>';
+        }).join("") + "</ul></section>";
+    }).join("");
+    return head + '<div class="toolbar"><span class="note">' + plural(HL.length, "highlight") + ", saved on this device.</span>" +
+      '<button class="btn ghost" type="button" data-hl-clear="all">Clear all highlights</button></div>' + body + "</section>";
+  }
+  function maybeHlTip() {
+    if (prefs.hlTip || HL.length) return;
+    setTimeout(function () {
+      if (!currentChapter || prefs.hlTip || HL.length) return;
+      prefs.hlTip = true; writeJSON(PREF, prefs);
+      showToast("Tip: select words in the text to highlight them.", "Got it", function () {}, 9000);
+    }, 1800);
+  }
+
+  // the floating highlight bar
+  var hlbar = document.createElement("div");
+  hlbar.className = "hlbar"; hlbar.setAttribute("role", "toolbar"); hlbar.setAttribute("aria-label", "Highlight"); hlbar.hidden = true;
+  document.body.appendChild(hlbar);
+  var hlMode = null, pressing = false, selTimer = null;
+  function hideBar() { hlMode = null; hlbar.hidden = true; }
+  function barRect() {
+    if (!hlMode) return null;
+    if (hlMode.kind === "new") {
+      var sel = window.getSelection();
+      if (!sel || !sel.rangeCount || sel.isCollapsed) return hlMode.rect || null;
+      return sel.getRangeAt(0).getBoundingClientRect();
+    }
+    return hlMode.el && hlMode.el.isConnected ? hlMode.el.getBoundingClientRect() : null;
+  }
+  function placeBar() {
+    var r = barRect();
+    if (!r || r.bottom < 56 || r.top > window.innerHeight) { hlbar.hidden = true; return; }
+    hlbar.hidden = false;
+    var bw = hlbar.offsetWidth, bh = hlbar.offsetHeight, vw = document.documentElement.clientWidth;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - bw / 2, vw - bw - 8));
+    var top = r.bottom + 12;
+    if (top + bh > window.innerHeight - 10) top = Math.max(62, r.top - bh - 12);
+    hlbar.style.left = Math.round(left) + "px"; hlbar.style.top = Math.round(top) + "px";
+  }
+  function showBar() {
+    var b = '<button type="button" data-hl-color="green"><span class="sw green"></span>Green</button>' +
+            '<button type="button" data-hl-color="blue"><span class="sw blue"></span>Blue</button>';
+    if (hlMode.kind === "edit") {
+      var h = findHL(hlMode.id); if (!h) { hideBar(); return; }
+      b = b.replace('data-hl-color="' + h.color + '"', 'data-hl-color="' + h.color + '" aria-pressed="true"') +
+        '<span class="sep"></span><button type="button" data-hl-remove>Remove highlight</button>';
+    } else if (overlapsAny(hlMode.parts)) {
+      b += '<span class="sep"></span><button type="button" data-hl-erase>Clear</button>';
+    }
+    b = b.replace('data-hl-color="green"', 'data-hl-color="green" aria-label="Highlight in light green"')
+         .replace('data-hl-color="blue"', 'data-hl-color="blue" aria-label="Highlight in light blue"');
+    hlbar.innerHTML = b;
+    placeBar();
+  }
+  function checkSelection() {
+    var parts = selectionParts();
+    if (!parts) { if (hlMode && hlMode.kind === "new") hideBar(); return; }
+    var sel = window.getSelection();
+    hlMode = { kind: "new", parts: parts, rect: sel.getRangeAt(0).getBoundingClientRect() };
+    showBar();
+  }
+  document.addEventListener("selectionchange", function () {
+    if (pressing) return;
+    clearTimeout(selTimer);
+    selTimer = setTimeout(checkSelection, 220);
+  });
+  hlbar.addEventListener("pointerdown", function (e) { pressing = true; if (e.pointerType === "mouse") e.preventDefault(); });
+  hlbar.addEventListener("mousedown", function (e) { e.preventDefault(); });
+  document.addEventListener("pointerup", function () { setTimeout(function () { pressing = false; }, 400); }, true);
+  document.addEventListener("pointercancel", function () { pressing = false; }, true);
+  hlbar.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    pressing = false;
+    if (!b || !hlMode) return;
+    var mode = hlMode, c = b.getAttribute("data-hl-color");
+    if (c) {
+      if (mode.kind === "new") { addHL(mode.parts, c); try { window.getSelection().removeAllRanges(); } catch (x) {} }
+      else { var h = findHL(mode.id); if (h) { h.color = c; saveHL(); applyHL(); } }
+      hideBar();
+    } else if (b.hasAttribute("data-hl-remove")) {
+      var g = findHL(mode.id); hideBar();
+      if (g) removeHL([g], "Highlight removed.");
+    } else if (b.hasAttribute("data-hl-erase")) {
+      var before = JSON.stringify(HL);
+      cutOut(mode.parts); saveHL(); applyHL();
+      try { window.getSelection().removeAllRanges(); } catch (x) {}
+      hideBar();
+      showToast("Highlight cleared from the selected words.", "Undo", function () { HL = JSON.parse(before); saveHL(); refreshView(); }, 7000);
+    }
+  });
+  // tap a highlight to change or remove it; clear buttons in the guide and on My responses
+  main.addEventListener("click", function (e) {
+    var m = e.target.closest && e.target.closest("mark.hl");
+    if (m) {
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed) return;
+      hlMode = { kind: "edit", id: m.getAttribute("data-hl"), el: m };
+      showBar();
+      return;
+    }
+    var clr = e.target.closest && e.target.closest("[data-hl-clear]");
+    if (clr) {
+      var scope = clr.getAttribute("data-hl-clear");
+      var list = scope === "chapter" ? hlFor(currentChapter) : HL.slice();
+      removeHL(list, plural(list.length, "highlight") + " cleared" + (scope === "chapter" ? " from Titus " + currentChapter : "") + ".");
+      return;
+    }
+    var del = e.target.closest && e.target.closest("[data-hl-del]");
+    if (del) { var h = findHL(del.getAttribute("data-hl-del")); if (h) removeHL([h], "Highlight removed."); }
+  });
+  document.addEventListener("click", function (e) {
+    if (hlbar.hidden || !hlMode) return;
+    if (hlbar.contains(e.target) || (e.target.closest && e.target.closest("mark.hl"))) return;
+    var sel = window.getSelection();
+    if (hlMode.kind === "edit" || !sel || sel.isCollapsed) hideBar();
+  });
+  var barRAF = 0;
+  window.addEventListener("scroll", function () {
+    if (!hlMode) return;
+    if (barRAF) return;
+    barRAF = requestAnimationFrame(function () { barRAF = 0; if (hlMode) placeBar(); });
+  }, { passive: true });
+  window.addEventListener("resize", function () { if (hlMode) placeBar(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && hlMode) hideBar(); });
+
+  /* ---------- toast ---------- */
+  var toastTimer = null;
+  function showToast(text, label, onClick, ms) {
+    var t = document.getElementById("toast");
+    clearTimeout(toastTimer);
+    document.getElementById("toast-text").textContent = text;
+    var b = document.getElementById("toast-btn");
+    b.textContent = label; b.onclick = function () { clearTimeout(toastTimer); t.hidden = true; onClick(); };
+    t.hidden = false;
+    if (ms) toastTimer = setTimeout(function () { t.hidden = true; }, ms);
+  }
+
+  /* ---------- offline app (service worker) ---------- */
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !IN_FRAME) {
+    var hadController = !!navigator.serviceWorker.controller, updating = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (hadController && updating) location.reload();
+    });
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").then(function (reg) {
+        function offer(worker) {
+          showToast("A new version of Visual Titus is ready.", "Update", function () { updating = true; worker.postMessage("skipWaiting"); });
+        }
+        if (reg.waiting && hadController) offer(reg.waiting);
+        reg.addEventListener("updatefound", function () {
+          var nw = reg.installing; if (!nw) return;
+          nw.addEventListener("statechange", function () {
+            if (nw.state === "installed" && navigator.serviceWorker.controller) offer(nw);
+          });
+        });
+      }).catch(function () {});
+      if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(function () {}); }
+    });
+  }
+
+  // home-screen card, continue button (delegated, since views re-render)
+  main.addEventListener("click", function (e) {
+    if (e.target.closest("#install-dismiss")) {
+      prefs.hideInstall = true; writeJSON(PREF, prefs);
+      var c = document.getElementById("install-card"); if (c) c.remove();
+    }
+    if (e.target.closest("#continue-btn")) resume = true;
+  });
+
+  // keyboard: [ and ] for previous/next chapter when not typing
+  document.addEventListener("keydown", function (e) {
+    if (e.target.closest && e.target.closest("textarea, input")) return;
+    var m = /^#tit-(\d+)$/.exec(location.hash);
+    if (!m) return;
+    var n = +m[1];
+    if (e.key === "]" && n < CH.length) location.hash = "#tit-" + (n + 1);
+    if (e.key === "[" && n > 1) location.hash = "#tit-" + (n - 1);
+  });
+
+  route();
+})();
+</script>
+<script>/* brand-fit */(function () { var b = document.querySelector(".brand"); if (!b) return;
+  function fit() { b.classList.remove("fit1", "fit2", "fit3"); b.parentNode.classList.remove("tight"); if (b.scrollWidth > b.clientWidth + 1) { b.classList.add("fit1"); if (b.scrollWidth > b.clientWidth + 1) { b.classList.add("fit2"); if (b.scrollWidth > b.clientWidth + 1) { b.parentNode.classList.add("tight"); if (b.scrollWidth > b.clientWidth + 1) b.classList.add("fit3"); } } } }
+  fit(); addEventListener("resize", fit); addEventListener("hashchange", function () { setTimeout(fit, 0); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  var bb = document.getElementById("back-btn"); if (bb && window.MutationObserver) new MutationObserver(fit).observe(bb, { attributes: true, attributeFilter: ["hidden"] });
+})();</script>
+</body>
+</html>
